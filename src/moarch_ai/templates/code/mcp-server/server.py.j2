@@ -1,0 +1,20 @@
+"""The MCP server: what tools.py, resources.py and prompts.py offer, in one place."""
+
+from mcp.server import MCPServer
+
+
+def create_server() -> MCPServer:
+    """Register every tool, resource and prompt, and say what the server is for."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Start the server: for an app on this computer, or for a network with `--http`.
+
+    Without `--http`, print nothing: the app reads everything this program prints.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

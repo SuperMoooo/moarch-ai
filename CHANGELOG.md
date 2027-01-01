@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 — 01/01/2027
+
+For AI engineers: agents, MCP, guardrails and tracing. Every new function is empty, like the others.
+
+- **Two project types.** `mcp-server` offers tools and data to AI apps. `agent-harness` is an agent
+  whose loop, permissions and limits you write, with the same agent on the Claude Agent SDK as an
+  option.
+- **New parts for an `llm-app`**: `hybrid-search`, `mcp-server`, `mcp-client`, `guardrails` with
+  attacks to measure them, and `tracing` with Langfuse or Phoenix. `--framework langgraph` builds the
+  agent on LangGraph instead of your own loop.
+- **`SECURITY.md`** in every project with an LLM app, an agent, an MCP server or an API: what can go
+  wrong, and the file where you deal with it.
+- **A generated API refuses every request** until you write `require_api_key` and `limit_requests`.
+- **Generated projects check their packages** for known flaws every week, and Dependabot proposes
+  updates.
+- **Changed:** Qdrant is the default vector store; Chroma is `--vector-store chroma`. The example
+  tools of an agent are `search_notes` and `create_note`.
+- **Changed:** `create` prints the change to make by hand when you have edited a file it needs.
+
+In an existing project, run `moarch-ai create <part>` for a new part, and `moarch-ai update` for the
+new project files. Files you edited stay as they are, so an API you already wrote does not get the
+two security functions: copy them from a new project.
+
 ## 0.1.1 — 01/01/2027
 
 - **The READMEs start with a short version for everyone**, before the technical part: this one

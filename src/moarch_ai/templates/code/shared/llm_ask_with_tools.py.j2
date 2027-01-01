@@ -1,0 +1,9 @@
+def ask_with_tools(
+    client: {{ provider.client_type }},
+    model: ModelConfig,
+    system: str,
+    messages: list[dict[str, object]],
+    tool_schemas: list[dict[str, object]],
+) -> ModelTurn:
+    """Send the conversation so far and the tools on offer, and return the reply."""
+    raise NotImplementedError

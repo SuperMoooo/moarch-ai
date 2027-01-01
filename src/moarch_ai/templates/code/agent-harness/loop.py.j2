@@ -1,0 +1,40 @@
+"""Call the model, run the tools it asks for, and repeat until it answers."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from {{ package }}.app_config import AppConfig, ModelConfig
+from {{ package }}.limits import Usage
+from {{ package }}.llm import ToolCall
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """How a run ended."""
+
+    answer: str
+    stop_reason: str
+    usage: Usage
+    log_file: Path
+
+
+def run_tool_call(call: ToolCall, config: AppConfig) -> str:
+    """Check the permission, run the tool and return a shortened output.
+
+    A refusal or an error is returned as text, so the model can try something else.
+    """
+    raise NotImplementedError
+
+
+def run_agent(task: str, config: AppConfig, model: ModelConfig) -> RunResult:
+    """Repeat model and tool calls until the model answers or a limit is reached."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the task from the command line, run it and print the answer and its cost."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

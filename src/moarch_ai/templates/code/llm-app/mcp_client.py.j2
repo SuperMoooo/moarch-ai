@@ -1,0 +1,44 @@
+"""Use the tools of the MCP servers listed in configs/app.yaml."""
+
+from dataclasses import dataclass
+
+from {{ package }}.tools import Tool
+
+
+@dataclass(frozen=True)
+class McpServer:
+    """One server: a program to start, or the address of one that is running."""
+
+    name: str
+    command: str | None = None
+    url: str | None = None
+
+
+def read_servers(items: list[dict[str, str]]) -> list[McpServer]:
+    """Turn the YAML items into servers; each has a command or a url, never both."""
+    raise NotImplementedError
+
+
+async def call_server_tool(
+    server: McpServer, name: str, arguments: dict[str, object]
+) -> str:
+    """Connect to the server, run one of its tools and return the result as text."""
+    raise NotImplementedError
+
+
+async def load_server_tools(server: McpServer) -> list[Tool]:
+    """Return the server's tools, ready to add to `list_tools()`.
+
+    Their names start with the server's, so two servers can have a tool called `search`.
+    Each needs confirmation until you have read what it does.
+    """
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Print the tools of every server."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

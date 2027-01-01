@@ -1,0 +1,21 @@
+"""Stop a run that goes on too long, and keep long outputs from filling the context."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Usage:
+    """What a run has used so far."""
+
+    n_steps: int = 0
+    n_tokens: int = 0
+
+
+def reached_limit(usage: Usage, max_steps: int, token_budget: int) -> str | None:
+    """Return why the run must stop, or None while it may go on."""
+    raise NotImplementedError
+
+
+def shorten(output: str, max_chars: int) -> str:
+    """Cut a long tool output and say how much is missing, so the model can ask."""
+    raise NotImplementedError

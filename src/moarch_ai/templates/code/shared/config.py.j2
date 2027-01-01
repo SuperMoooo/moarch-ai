@@ -1,4 +1,8 @@
+{% if type.has_models %}
 """Paths and fixed constants. Settings you tune live in {{ config_path }}."""
+{% else %}
+"""Paths and fixed constants."""
+{% endif %}
 
 from pathlib import Path
 
@@ -7,7 +11,11 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
+{% if type.has_models %}
 {{ config_module | upper }} = ROOT / "configs" / "{{ config_path | replace("configs/", "") }}"
+{% else %}
+NOTES_DIR = ROOT / "notes"
+{% endif %}
 {% if type.split_format or type.slug in ["clustering", "image-generation", "embedding-search"] %}
 
 # Data
@@ -51,10 +59,14 @@ SAMPLES_DIR = REPORTS_DIR / "samples"
 RESULTS_CSV = REPORTS_DIR / "results.csv"
 FEW_SHOT_PROMPT = ROOT / "{{ package }}" / "prompts" / "few_shot_v1.md"
 {% endif %}
-{% else %}
+{% elif type.has_models %}
 
 # Evals
+{% if type.slug == "agent-harness" %}
+EVAL_TASKS = ROOT / "evals" / "tasks_v1.jsonl"
+{% else %}
 GOLDEN_SET = ROOT / "evals" / "golden_v1.jsonl"
+{% endif %}
 EVAL_RESULTS_DIR = ROOT / "evals" / "results"
 {% endif %}
 {% if type.slug == "llm-app" %}
@@ -62,6 +74,13 @@ EVAL_RESULTS_DIR = ROOT / "evals" / "results"
 # Prompts and documents
 PROMPTS_DIR = ROOT / "{{ package }}" / "prompts"
 # moarch:paths
+{% endif %}
+{% if type.slug == "agent-harness" %}
+
+# Prompts, the only folder the agent may touch, and what it did there
+PROMPTS_DIR = ROOT / "{{ package }}" / "prompts"
+SANDBOX_DIR = ROOT / "sandbox"
+RUNS_DIR = ROOT / "runs"
 {% endif %}
 {% if type.split_format %}
 

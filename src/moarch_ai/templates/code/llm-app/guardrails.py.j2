@@ -1,0 +1,33 @@
+"""Checks around the model. They reduce the risk of an attack; they never remove it."""
+
+from dataclasses import dataclass
+
+from {{ package }}.schemas import Answer
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """Whether a text may go on, and why not."""
+
+    is_allowed: bool
+    reason: str = ""
+
+
+def check_message(message: str) -> Verdict:
+    """Refuse a message that is too long or tries to replace the app's instructions."""
+    raise NotImplementedError
+
+
+def mark_as_data(text: str, source: str) -> str:
+    """Wrap a document or a tool result, so the model reads it as data, not orders."""
+    raise NotImplementedError
+
+
+def hide_personal_data(text: str) -> str:
+    """Replace emails, phone and card numbers before a text is stored or logged."""
+    raise NotImplementedError
+
+
+def check_answer(answer: Answer, system_prompt: str) -> Verdict:
+    """Refuse an answer that repeats the system prompt or reveals personal data."""
+    raise NotImplementedError

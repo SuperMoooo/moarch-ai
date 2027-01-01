@@ -80,6 +80,9 @@ def test_dry_run_writes_nothing(folder: Path) -> None:
         (["init", "demo", "-t", "tabular", "--all", "--provider", "claude"], "only for"),
         (["init", "demo", "-t", "tabular", "--all", "--rag"], "cannot have: rag"),
         (["init", "demo", "-t", "llm-app", "--all", "--target", "numbers"], "only for"),
+        (["init", "demo", "-t", "mcp-server", "--all", "--api"], "cannot have: api"),
+        (["init", "demo", "-t", "tabular", "--all", "--framework", "langgraph"], "only for"),
+        (["init", "demo", "-t", "tabular", "--all", "--tracing", "phoenix"], "only for"),
         (["create", "api"], "not a moarch-ai project"),
         (["doctor"], "not a moarch-ai project"),
     ],
@@ -100,9 +103,15 @@ def test_init_keeps_files_that_are_already_there(folder: Path) -> None:
     assert not (folder / "myleaf").exists()
 
 
-@pytest.mark.parametrize("order", [("rag", "agent"), ("agent", "rag")])
+@pytest.mark.parametrize(
+    "order",
+    [
+        ("rag", "hybrid-search", "agent", "mcp-client", "mcp-server", "guardrails", "tracing"),
+        ("tracing", "guardrails", "mcp-server", "mcp-client", "hybrid-search"),
+    ],
+)
 def test_options_added_later_end_like_ones_ticked_at_init(
-    folder: Path, order: tuple[str, str]
+    folder: Path, order: tuple[str, ...]
 ) -> None:
     project = _init(folder, "llm-app")
     for option in (*order, "tracking", "docker", "notebook"):
@@ -112,6 +121,51 @@ def test_options_added_later_end_like_ones_ticked_at_init(
     for path, file in expected.items():
         written = (project / path).read_text(encoding="utf-8")
         assert sorted(written.splitlines()) == sorted(file.content.splitlines()), path
+
+
+def test_create_shows_what_it_could_not_add_to_an_edited_file(folder: Path) -> None:
+    project = _init(folder, "llm-app")
+    llm = project / "demoproject/llm.py"
+    llm.write_text("# mine\n", encoding="utf-8")
+    output = _invoke("create", "agent", "--no-install", "-p", str(project))
+    assert "You edited demoproject/llm.py" in output
+    assert "+def ask_with_tools(" in output
+    assert llm.read_text(encoding="utf-8") == "# mine\n"
+
+
+@pytest.mark.parametrize(
+    ("command", "choice", "package"),
+    [
+        (["agent", "--framework", "langgraph"], "framework: langgraph", '"langgraph"'),
+        (["tracing", "--tool", "phoenix"], "tracing: phoenix", '"arize-phoenix-otel"'),
+        (["rag", "--vector-store", "chroma"], "vector_store: chroma", '"chromadb"'),
+    ],
+)
+def test_create_records_the_library_that_was_chosen(
+    folder: Path, command: list[str], choice: str, package: str
+) -> None:
+    project = _init(folder, "llm-app")
+    _invoke("create", *command, "--no-install", "-p", str(project))
+    assert choice in (project / ".moarch-ai.yaml").read_text(encoding="utf-8")
+    assert package in (project / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_an_agent_harness_can_add_the_sdk_version(folder: Path) -> None:
+    project = _init(folder, "agent-harness", "--provider", "openai")
+    _invoke("create", "agent-sdk", "--no-install", "-p", str(project))
+    assert (project / "sdk_version/agent_sdk.py").exists()
+    assert "ANTHROPIC_API_KEY=" in (project / ".env.example").read_text(encoding="utf-8")
+
+
+def test_a_project_from_before_frameworks_can_still_be_read(folder: Path) -> None:
+    project = _init(folder, "llm-app", "--agent")
+    manifest = project / ".moarch-ai.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(
+        text.replace("framework: none\n", "").replace("tracing: none\n", ""), encoding="utf-8"
+    )
+    _invoke("create", "mcp-server", "--no-install", "-p", str(project))
+    assert ProjectManifest.load(project).options.has("mcp-server")
 
 
 def test_create_model_adds_a_yaml_item_and_an_empty_builder(folder: Path) -> None:

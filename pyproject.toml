@@ -1,7 +1,7 @@
 [project]
 name = "moarch-ai"
-version = "0.1.1"
-description = "AI project CLI — scaffold image, text, audio, tabular, LLM, RAG, agent and RL projects with a clean structure and typed, empty functions for you to write."
+version = "0.2.0"
+description = "AI project CLI — scaffold image, text, audio, tabular, LLM, RAG, agent, MCP and RL projects with a clean structure and typed, empty functions for you to write."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

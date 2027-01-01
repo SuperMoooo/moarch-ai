@@ -7,6 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from moarch_ai.cli import app
+from moarch_ai.options import options_for
 from moarch_ai.project_types import PROJECT_TYPES, TYPES_BY_SLUG
 
 pytestmark = pytest.mark.scaffold
@@ -36,12 +37,47 @@ def test_a_real_project_passes_its_own_checks(
     slug: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    flags = ["--all", "--docker", "--notebook", "--tracking", "mlflow"]
-    if "rag" in TYPES_BY_SLUG[slug].options:
-        flags += ["--rag", "--agent"]
-    _invoke("init", "demo-project", "--type", slug, *flags)
-    project = tmp_path / "demo-project"
+    _invoke("init", "demo-project", "--type", slug, "--all", *_every_flag_of(slug))
+    _assert_passes_its_own_checks(tmp_path / "demo-project")
 
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        pytest.param(
+            (
+                *("--provider", "openai", "--vector-store", "chroma"),
+                *("--framework", "langgraph", "--tracing", "phoenix"),
+                *("--hybrid-search", "--mcp-client"),
+            ),
+            id="llm-app-on-langgraph",
+        ),
+        pytest.param(("--provider", "gemini", "--agent"), id="llm-app-on-gemini"),
+        pytest.param(("--provider", "ollama", "--agent"), id="llm-app-on-ollama"),
+        pytest.param(("--provider", "huggingface", "--agent"), id="llm-app-on-huggingface"),
+    ],
+)
+def test_the_other_choices_pass_their_own_checks(
+    flags: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    _invoke("init", "demo-project", "--type", "llm-app", "--all", *flags)
+    _assert_passes_its_own_checks(tmp_path / "demo-project")
+
+
+def _every_flag_of(slug: str) -> list[str]:
+    choices = {"tracing": "langfuse", "tracking": "mlflow"}
+    flags: list[str] = []
+    for option in options_for(TYPES_BY_SLUG[slug]):
+        if option.is_default:
+            continue
+        flags.append(f"--{option.key}")
+        if option.key in choices:
+            flags.append(choices[option.key])
+    return flags
+
+
+def _assert_passes_its_own_checks(project: Path) -> None:
     _python(project, "ruff", "format", "--check", ".")
     _python(project, "ruff", "check", ".")
     _python(project, "mypy")

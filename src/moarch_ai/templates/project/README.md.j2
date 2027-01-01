@@ -11,6 +11,15 @@ whether the score goes up, and slowly finds out what works.
 The program sends a question to a language model that already exists, and returns
 its answer. You write what surrounds the model: the instructions it gets, and the
 checks that its answers are good.
+{% elif type.slug == "agent-harness" %}
+The program gives a language model a task and some tools, like a new helper with a
+desk. The model says which tool it wants, your code decides whether to allow it, uses
+it and shows the result, and so on until the task is done. You write everything
+around the model: the tools, the rules and when to stop.
+{% elif type.slug == "mcp-server" %}
+The program lends its abilities to AI apps, like a socket any plug fits. Ask an app
+such as Claude "what is on my shopping list?": it calls your program, which reads the
+note and gives it back. The shared plug shape is a standard called MCP.
 {% elif type.slug == "embedding-search" %}
 The program searches by meaning, not by exact words: "cheap flights" also finds
 "low-cost plane tickets". A model that already exists turns each text into numbers,
@@ -54,10 +63,50 @@ uses files above it.
 | `{{ module.path(package) }}` | {{ module.purpose }} |
 {% endfor %}
 
+{% if type.has_models %}
 ## Settings
 
 `{{ config_path }}` lists two models to start with. `moarch-ai create model <name>`
 adds another.
+{% if options.has("mcp-client") %}
+
+`mcp_servers:` there lists two MCP servers: one started on this computer (`command`)
+and one that is already running (`url`). Replace both with yours.
+{% endif %}
+{% else %}
+## Use it from an AI app
+
+Once `make try` works, add the server to an app. For Claude Code, from this folder:
+
+```sh
+claude mcp add {{ project }} -- uv run --directory "$(pwd)" python -m {{ package }}.server
+```
+
+Other apps ask for the same command in their MCP settings.
+{% endif %}
+{% if options.has("mcp-server") %}
+
+## Offer your tools to other AI apps
+
+Once `mcp_server.py` is written, add it to an app. For Claude Code, from this folder:
+
+```sh
+claude mcp add {{ project }} -- uv run --directory "$(pwd)" python -m {{ package }}.mcp_server
+```
+{% endif %}
+{% if options.has("tracing") %}
+
+## Tracing
+
+{% if options.tracing.value == "phoenix" %}
+Start Phoenix in another terminal with `uvx --from arize-phoenix phoenix serve`, then open
+http://localhost:6006.
+{% else %}
+Make a project on [Langfuse](https://langfuse.com), or host it yourself, and put its keys
+in `.env`.
+{% endif %}
+{% endif %}
+{% if type.has_models %}
 
 ## Results
 
@@ -72,13 +121,29 @@ adds another.
 | --- | --- | --- | ---: |
 | | | First version | |
 {% endif %}
+{% if options.has("guardrails") %}
+
+| Date | What changed | Attacks that got through |
+| --- | --- | ---: |
+| | No guardrails yet | |
+{% endif %}
+{% endif %}
+{% if has_security_page %}
+
+## Security
+
+`SECURITY.md` lists what can go wrong and the file where you deal with it.
+{% if options.has("api") %}
+The API refuses every request until `require_api_key` and `limit_requests` are written.
+{% endif %}
+{% endif %}
 {% if options.has("docker") %}
 
 ## Docker
 
 ```sh
 docker build -t {{ project }} .
-docker run -p 8000:8000{% if type.is_trained %} -v ./models:/app/models{% elif options.has("rag") or type.slug == "embedding-search" %} -v ./data:/app/data{% endif %} {{ project }}
+docker run -p 8000:8000{% if type.slug == "mcp-server" %} -v ./notes:/app/notes{% elif type.is_trained %} -v ./models:/app/models{% elif options.has("rag") or type.slug == "embedding-search" %} -v ./data:/app/data{% endif %} {{ project }}
 ```
 
 With keys in `.env`, add `--env-file .env` before the image name.

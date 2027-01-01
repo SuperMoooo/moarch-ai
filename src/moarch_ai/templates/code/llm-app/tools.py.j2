@@ -15,8 +15,13 @@ class Tool:
     needs_confirmation: bool = False
 
 
-def get_order(order_id: str) -> str:
-    """An example tool: return the state of one order. Replace it with yours."""
+def search_notes(text: str) -> str:
+    """An example that only reads: return the notes that contain the text."""
+    raise NotImplementedError
+
+
+def create_note(title: str, text: str) -> str:
+    """An example that changes something, so it needs confirmation: save a note."""
     raise NotImplementedError
 
 

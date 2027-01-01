@@ -33,6 +33,7 @@ The rest of this page is for developers.
 ```sh
 moarch-ai init leaf-doctor --type image-classification --all --torch cuda
 moarch-ai init shop-pilot --type llm-app --all --rag --agent --provider ollama
+moarch-ai init my-notes --type mcp-server --all
 ```
 
 Needs [uv](https://docs.astral.sh/uv/getting-started/installation/). Generated projects use
@@ -74,7 +75,9 @@ order to write them.
 | | `clustering` | Groups of similar rows, without labels |
 | | `anomaly-detection` | Rows unlike the others |
 | | `recommender` | Items for each user |
-| Apps | `llm-app` | Chat or extraction, with optional RAG and agent |
+| Apps | `llm-app` | Chat or extraction, with optional RAG, agent, MCP and guardrails |
+| | `agent-harness` | An agent whose loop, permissions and limits you write |
+| | `mcp-server` | Tools and data for AI apps, over MCP |
 | | `embedding-search` | Search by meaning |
 | Other | `reinforcement-learning` | An agent that learns from rewards |
 
@@ -124,13 +127,34 @@ models:
 | `init [name]` | Create a project. Useful flags: `--type`, `--all`, `--dry-run`, `--no-install` |
 | `types` | List the project types |
 | `create model <name>` | Add a model to the YAML, and its empty builder to `model.py` |
-| `create rag`, `create agent` | Add them to an `llm-app` |
+| `create rag`, `create agent`, … | Add a part to an `llm-app` (next table) |
+| `create agent-sdk` | Add the same agent on the Claude Agent SDK to an `agent-harness` |
 | `create api`, `create docker` | Add a FastAPI endpoint, and an image that serves it |
 | `create tracking` | Add MLflow, or Weights & Biases with `--tool wandb` |
 | `create notebook` | Add a starter notebook |
 | `update [file\|group]` | Refresh generated files you have not edited. Your code is never replaced |
 | `doctor [--fix]` | Check files, YAML, `.env`, packages and `uv.lock` |
 | `release bump <part>` | Raise the project's version |
+
+## Parts of an `llm-app`
+
+Add each one at `init` with its flag, or later with `create`.
+
+| `init` flag | `create` | What it adds |
+| --- | --- | --- |
+| `--rag` | `rag` | Answers from your documents. `--vector-store qdrant` (default) or `chroma` |
+| `--hybrid-search` | `hybrid-search` | Search by keywords and meaning together, then reranked. Brings RAG |
+| `--agent` | `agent` | A model that calls your functions, in a loop you write. `--framework langgraph` builds it on LangGraph |
+| `--mcp-server` | `mcp-server` | Your tools, offered to other AI apps. Brings the agent |
+| `--mcp-client` | `mcp-client` | The tools of other MCP servers, for your agent. Brings the agent |
+| `--guardrails` | `guardrails` | Checks on what goes in and comes out, and attacks to measure them |
+| `--tracing langfuse` | `tracing` | A record of every step, its time and cost. `phoenix` is the other choice |
+
+## Security
+
+An `llm-app`, an `agent-harness`, an `mcp-server` and any project with an API get a `SECURITY.md`:
+what can go wrong, and the file where you deal with it. The functions it names are empty like the others, and nothing passes them
+until you write them: a generated API refuses every request.
 
 ## LLM providers
 

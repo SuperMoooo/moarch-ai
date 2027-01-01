@@ -14,10 +14,12 @@ from moarch_ai import __version__
 from moarch_ai.naming import InvalidNameError, ProjectName
 from moarch_ai.options import (
     OPTIONS_BY_KEY,
+    AgentFramework,
     OptionsError,
     ProjectOptions,
     Target,
     TorchBuild,
+    Tracing,
     Tracking,
     VectorStore,
 )
@@ -136,6 +138,8 @@ class ProjectManifest:
             "tracking": options.tracking.value,
             "provider": options.provider_slug,
             "vector_store": options.vector_store.value,
+            "framework": options.framework.value,
+            "tracing": options.tracing.value,
             "target": options.target.value,
             "added_models": list(options.added_models),
             "files": dict(sorted(self.files.items())),
@@ -160,6 +164,9 @@ def _read_options(data: dict[str, object]) -> ProjectOptions:
         tracking=Tracking(str(data["tracking"])),
         provider_slug=provider_slug,
         vector_store=VectorStore(str(data["vector_store"])),
+        # Projects written before 0.2.0 recorded neither.
+        framework=AgentFramework(str(data.get("framework", "none"))),
+        tracing=Tracing(str(data.get("tracing", "none"))),
         target=Target(str(data["target"])),
         added_models=tuple(_text_list(data, "added_models")),
     )

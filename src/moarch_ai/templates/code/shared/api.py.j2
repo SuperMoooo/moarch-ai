@@ -1,11 +1,25 @@
 {% set api = type.api %}
 """The project over HTTP. Start it with `make serve`, then open /docs."""
 
-from fastapi import FastAPI{% if api.request is none %}, UploadFile{% endif %}
+from typing import Annotated
 
+from fastapi import Depends, FastAPI, Request, Security{% if api.request is none %}, UploadFile{% endif %}
+
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 
 app = FastAPI(title="{{ project }}")
+api_key_header = APIKeyHeader(name="X-API-Key")
+
+
+def require_api_key(key: Annotated[str, Security(api_key_header)]) -> None:
+    """Refuse a caller without the API_KEY from .env, with a 401."""
+    raise NotImplementedError
+
+
+def limit_requests(request: Request) -> None:
+    """Refuse too many requests (429), or one that is too large (413)."""
+    raise NotImplementedError
 
 
 {% if api.request is not none %}
@@ -32,7 +46,10 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("{{ api.path }}")
+@app.post(
+    "{{ api.path }}",
+    dependencies=[Depends(require_api_key), Depends(limit_requests)],
+)
 {% if api.request is none %}
 def {{ api.function }}(file: UploadFile) -> {{ api.function | capitalize }}Response:
 {% else %}

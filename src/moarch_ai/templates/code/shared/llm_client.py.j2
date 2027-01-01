@@ -1,0 +1,9 @@
+{% if provider.slug == "huggingface" %}
+def create_client(model: ModelConfig) -> {{ provider.client_type }}:
+    """Download the model, once, and load it on the best device."""
+    raise NotImplementedError
+{% else %}
+def create_client() -> {{ provider.client_type }}:
+    """Return a client set up with {{ provider.environment | map(attribute=0) | join(" and ") }} from .env."""
+    raise NotImplementedError
+{% endif %}

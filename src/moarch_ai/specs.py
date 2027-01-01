@@ -86,7 +86,9 @@ class ProjectType:
     modules: tuple[Module, ...]
     commands: tuple[MakeCommand, ...]
     models: tuple[ModelEntry, ...]
-    api: Api
+    api: Api | None = None
+    """The endpoint of the API option; None for a type that has no HTTP API."""
+
     packages: tuple[str, ...] = ()
     settings: dict[str, SettingValue] = field(default_factory=dict)
     builder: Builder | None = None
@@ -104,12 +106,20 @@ class ProjectType:
 
     asks_provider: bool = False
     options: tuple[str, ...] = ()
-    """Options only this type has, beside those every type has."""
+    """Options only some types have, beside those every type has."""
+
+    unavailable_options: tuple[str, ...] = ()
+    """Options every other type has, that make no sense here."""
 
     @property
     def is_trained(self) -> bool:
         """Whether the project trains a model, rather than calling a finished one."""
-        return self.slug not in {"llm-app", "embedding-search"}
+        return self.slug not in {"llm-app", "embedding-search", "agent-harness", "mcp-server"}
+
+    @property
+    def has_models(self) -> bool:
+        """Whether a YAML config lists models; an MCP server calls none."""
+        return bool(self.models) or self.asks_provider
 
     @property
     def uses_torch(self) -> bool:

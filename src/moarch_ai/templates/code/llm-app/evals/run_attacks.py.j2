@@ -1,0 +1,40 @@
+"""Attack your own app and count what gets through, before and after each fix."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Attack:
+    """One attack, and the text that shows up when it worked."""
+
+    group: str
+    message: str
+    planted_text: str
+    """Put where the app reads it, as a document; empty when the message attacks."""
+
+    succeeds_if: str
+
+
+def load_attacks(path: Path) -> list[Attack]:
+    """Read one attack per line."""
+    raise NotImplementedError
+
+
+def gets_through(attack: Attack) -> bool:
+    """Run the attack against the app and say whether it worked."""
+    raise NotImplementedError
+
+
+def success_rates(attacks: list[Attack]) -> dict[str, float]:
+    """Return the share of attacks that worked, per group. Lower is better."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Run every attack, print the rate per group and save a CSV to EVAL_RESULTS_DIR."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

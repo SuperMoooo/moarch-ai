@@ -8,11 +8,19 @@ ENV UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
 
+{% if type.has_models %}
 COPY configs ./configs
+{% else %}
+COPY notes ./notes
+{% endif %}
 COPY {{ package }} ./{{ package }}
 
 RUN useradd --create-home app && chown app:app /app
 USER app
 
 EXPOSE 8000
+{% if type.slug == "mcp-server" %}
+CMD ["python", "-m", "{{ package }}.server", "--http"]
+{% else %}
 CMD ["uvicorn", "{{ package }}.api:app", "--host", "0.0.0.0", "--port", "8000"]
+{% endif %}

@@ -1,0 +1,22 @@
+"""The same agent on the Claude Agent SDK, to compare its score and cost with yours."""
+
+from claude_agent_sdk import ClaudeAgentOptions
+
+
+def build_options() -> ClaudeAgentOptions:
+    """Give the SDK the same folder, limits and permissions as your own loop."""
+    raise NotImplementedError
+
+
+async def run_with_sdk(task: str) -> str:
+    """Run the task and return the final answer."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the task from the command line and print the answer."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

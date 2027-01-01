@@ -40,6 +40,10 @@ maintainer's Windows machine sandboxes those.
 - **Options and added models reach shared files only through anchors** (`# moarch:<name>` lines,
   `scaffold.inserts_for`). `init` and `create` use the same inserts, so adding an option later ends
   like ticking it at `init` (tested).
+- **An option reaches a file without an anchor by rendering it again.** `create` replaces such a
+  file only while its owner has not edited it; otherwise it prints the change to make by hand.
+- **Security functions stay empty and closed** (docs/adr/0004). The generated `SECURITY.md` names
+  the file for each risk: a new option that adds a risk adds its line there.
 - **`update` never replaces an edited file of the `code` or `content` group**, not even with
   `--force`. Only `project` files (Makefile, CI, Docker) can be forced.
 

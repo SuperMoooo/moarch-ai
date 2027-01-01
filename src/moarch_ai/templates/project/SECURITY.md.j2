@@ -1,0 +1,94 @@
+{% set is_app = type.slug == "llm-app" %}
+{% set is_harness = type.slug == "agent-harness" %}
+{% set is_mcp = type.slug == "mcp-server" %}
+# Security
+
+What can go wrong in this project, and the file where you deal with it.
+
+## In short
+
+{% if is_app or is_harness %}
+A language model follows instructions, and it cannot always tell yours from a
+stranger's. Think of a new helper who believes every note left on the desk: you do
+not give them the keys to everything, and you check before anything important
+happens. The checks live in your code, because a polite request in the prompt is
+not a lock.
+{% elif is_mcp %}
+Other programs, run by a language model, call the functions you write here. The
+model can be tricked into calling them with harmful values, so each function checks
+what it receives, as a shop checks an order before sending it.
+{% else %}
+Anyone who finds the address of your API can call it. A key says who may come in,
+and a limit stops one caller from using it all.
+{% endif %}
+
+The rest of this page is a checklist for whoever writes the code. Nothing on it is
+done yet: the functions it names start empty.
+
+## Checklist
+
+| Done | What can go wrong | What to do | Where |
+| --- | --- | --- | --- |
+{% if is_app %}
+| [ ] | **Prompt injection**: a message replaces your instructions | {% if options.has("guardrails") %}Refuse obvious attacks, then measure the rest with `make attacks`{% else %}Keep instructions and user text apart. `moarch-ai create guardrails` adds checks and test attacks{% endif %} | {% if options.has("guardrails") %}`guardrails.py`{% else %}`llm.py`{% endif %} |
+| [ ] | **Leaks**: an answer reveals the prompt or someone's data | Put no secret in a prompt{% if options.has("guardrails") %}; check every answer{% endif %} | {% if options.has("guardrails") %}`guardrails.py`{% else %}`answer.py`{% endif %} |
+| [ ] | **Invented answers** | Show sources, and score with `make evals` | `evals/` |
+| [ ] | **Unsafe use of the answer**: it is run or shown as HTML | Treat the answer as a stranger's text: escape it, never run it | Wherever you use it |
+| [ ] | **Cost**: long answers and endless messages | Set `max_tokens`, and a spending limit at the provider | `configs/app.yaml` |
+{% endif %}
+{% if options.has("rag") %}
+| [ ] | **Poisoned documents**: a file holds instructions for the model | Accept documents only from people you trust, and mark them as data | `ingest.py`, `answer.py` |
+| [ ] | **The wrong reader**: search returns a document this user may not see | Filter by user in the search itself, not in the prompt | `retrieval.py` |
+{% endif %}
+{% if options.has("agent") %}
+| [ ] | **Too much power**: the agent deletes, sends or pays | Give it few tools, and set `needs_confirmation` on those that change something | `tools.py` |
+| [ ] | **Another user's data**: the model picks whose data to read | Take the user's ID from your login, never from the model's arguments | `tools.py` |
+| [ ] | **A confirmation that can be talked past** | Ask the person in your code, outside the model | `agent.py` |
+{% endif %}
+{% if options.has("mcp-client") %}
+| [ ] | **A hostile MCP server**: its tool descriptions are read by your model | Add only servers you trust, fix their version, and confirm each call | `mcp_client.py` |
+{% endif %}
+{% if options.has("tracing") %}
+| [ ] | **Personal data in traces** | Hide it before recording, and delete old traces | `tracing.py` |
+{% endif %}
+{% if is_harness %}
+| [ ] | **Leaving the sandbox**: a path with `..` or a link | Resolve the path first, then check it is inside `sandbox/` | `permissions.py` |
+| [ ] | **A harmful command** | Ask before every command, and allow only programs you list. The folder check does not hold a program back: run the agent in a container or a virtual machine | `permissions.py`, `tools.py` |
+| [ ] | **Instructions hidden in a file** | Permissions come from your code, so a file cannot grant them | `permissions.py` |
+| [ ] | **Secrets passed to a command** | Start programs without the keys from `.env` | `tools.py` |
+| [ ] | **A run that never ends** | Stop at `max_steps` or `token_budget` | `limits.py` |
+{% endif %}
+{% if is_mcp or options.has("mcp-server") %}
+| [ ] | **Harmful arguments**: a name such as `../../secrets` | Check every argument as if a stranger typed it | `tools.py`{% if is_mcp %}, `resources.py`{% endif %} |
+| [ ] | **Changes without asking** | Say in the description what a tool changes; refuse what nobody should do | `tools.py` |
+{% endif %}
+{% if is_mcp %}
+| [ ] | **Open to the network**: with `--http`, anyone who reaches it can call it | Ask for a token (the `token_verifier` of `MCPServer`) before it leaves your computer | `server.py` |
+{% endif %}
+{% if options.has("api") %}
+| [ ] | **Strangers use the API** | Compare the key with `API_KEY`, using `secrets.compare_digest` | `api.py`: `require_api_key` |
+| [ ] | **One caller uses it all** | Limit requests per key and minute, and the size of each | `api.py`: `limit_requests` |
+| [ ] | **Traffic that can be read on the way** | Put it behind HTTPS | Your server or host |
+{% endif %}
+| [ ] | **Keys in Git** | Keep them in `.env`; replace a key that was ever committed | `.env` |
+{% if options.has("ci") %}
+| [ ] | **Packages with known flaws** | Read the weekly audit, and merge Dependabot's updates | `.github/` |
+{% endif %}
+{% if options.has("api") %}
+
+`require_api_key` and `limit_requests` start empty like every other function, so the
+API refuses every request with an error until you write both.
+{% endif %}
+
+## Read more
+
+{% if is_app or is_harness or is_mcp %}
+- [OWASP Top 10 for LLM applications](https://genai.owasp.org/top-10-for-llm-applications-2026/)
+{% endif %}
+{% if options.has("agent") or is_harness or is_mcp %}
+- [OWASP Top 10 for agentic applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/)
+{% endif %}
+{% if options.has("api") %}
+- [OWASP API security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [Security in FastAPI](https://fastapi.tiangolo.com/tutorial/security/)
+{% endif %}

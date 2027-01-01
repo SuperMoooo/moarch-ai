@@ -1,0 +1,57 @@
+"""The agent as a graph: call the model, run its tools, and repeat until it answers."""
+
+import operator
+from typing import Annotated, Literal, TypedDict
+
+from langgraph.graph.state import CompiledStateGraph
+
+from {{ package }}.llm import ModelTurn
+from {{ package }}.schemas import Answer
+
+
+class AgentState(TypedDict):
+    """What the steps share. A step returns only the keys it changes."""
+
+    messages: Annotated[list[dict[str, object]], operator.add]
+    last_turn: ModelTurn
+    n_steps: int
+
+
+type AgentGraph = CompiledStateGraph[AgentState, None, AgentState, AgentState]
+
+
+def call_model(state: AgentState) -> dict[str, object]:
+    """Ask the model for its next turn, through llm.py, and count the step."""
+    raise NotImplementedError
+
+
+def run_tools(state: AgentState) -> dict[str, object]:
+    """Run the tools the last turn asks for; an error goes back to the model as text.
+
+    A tool with `needs_confirmation` pauses the graph with `interrupt()` first.
+    """
+    raise NotImplementedError
+
+
+def choose_next(state: AgentState) -> Literal["run_tools", "__end__"]:
+    """Go to the tools when the model asked for some and steps are left, or finish."""
+    raise NotImplementedError
+
+
+def build_graph() -> AgentGraph:
+    """Join the steps, with a checkpointer so a paused run can continue."""
+    raise NotImplementedError
+
+
+def run_agent(task: str) -> Answer:
+    """Run the graph on the task, asking the user whenever it pauses."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the task from the command line and print the answer."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

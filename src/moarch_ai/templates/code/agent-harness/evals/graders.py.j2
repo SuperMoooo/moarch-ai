@@ -1,0 +1,14 @@
+"""Turn one run into a score from 0 to 1."""
+
+from {{ package }}.loop import RunResult
+from {{ package }}.run_log import Step
+
+
+def contains_answer(result: RunResult, expected: str) -> float:
+    """Return 1 when the answer states what was expected, otherwise 0."""
+    raise NotImplementedError
+
+
+def used_tool(steps: list[Step], tool: str) -> float:
+    """Return 1 when the run used the tool, so a lucky guess does not count."""
+    raise NotImplementedError

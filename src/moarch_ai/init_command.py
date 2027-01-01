@@ -13,10 +13,12 @@ from moarch_ai.file_plan import FilePlan
 from moarch_ai.manifest import MANIFEST_FILE, ProjectManifest
 from moarch_ai.naming import ProjectName
 from moarch_ai.options import (
+    AgentFramework,
     OptionsError,
     ProjectOptions,
     Target,
     TorchBuild,
+    Tracing,
     Tracking,
     VectorStore,
     default_keys,
@@ -41,11 +43,13 @@ from moarch_ai.specs import ProjectType
 from moarch_ai.terminal import OK, console
 from moarch_ai.uv_runner import find_tool, run
 from moarch_ai.wizard import (
+    ask_framework,
     ask_options,
     ask_project_type,
     ask_provider,
     ask_target,
     ask_torch_build,
+    ask_tracing,
     ask_tracking,
     ask_vector_store,
 )
@@ -62,6 +66,8 @@ class InitRequest:
     target: Target | None
     provider_slug: str | None
     vector_store: VectorStore | None
+    framework: AgentFramework | None
+    tracing: Tracing | None
     tracking: Tracking | None
     torch_build: TorchBuild | None
     dry_run: bool
@@ -150,14 +156,26 @@ def _collect_options(name: ProjectName, request: InitRequest) -> ProjectOptions:
     elif "tracking" in keys:
         tracking = ask_tracking() if can_ask else Tracking.MLFLOW
 
+    tracing = request.tracing or Tracing.NONE
+    if tracing is not Tracing.NONE:
+        keys |= {"tracing"}
+    elif "tracing" in keys:
+        tracing = ask_tracing() if can_ask else Tracing.LANGFUSE
+
+    framework = request.framework or AgentFramework.NONE
+    if framework is not AgentFramework.NONE:
+        keys |= {"agent"}
+    elif request.framework is None and can_ask and keys & {"agent", "mcp-server", "mcp-client"}:
+        framework = ask_framework()
+
     provider_slug = request.provider_slug or "claude"
     if project_type.asks_provider and request.provider_slug is None and can_ask:
         provider_slug = ask_provider()
     target = request.target or Target.CLASSES
     if project_type.asks_target and request.target is None and can_ask:
         target = ask_target()
-    vector_store = request.vector_store or VectorStore.CHROMA
-    if "rag" in keys and request.vector_store is None and can_ask:
+    vector_store = request.vector_store or VectorStore.QDRANT
+    if keys & {"rag", "hybrid-search"} and request.vector_store is None and can_ask:
         vector_store = ask_vector_store()
 
     try:
@@ -169,6 +187,8 @@ def _collect_options(name: ProjectName, request: InitRequest) -> ProjectOptions:
             tracking=tracking,
             provider_slug=provider_slug,
             vector_store=vector_store,
+            framework=framework,
+            tracing=tracing,
             target=target,
         )
         if options.uses_torch and request.torch_build is None and can_ask:
@@ -197,11 +217,15 @@ def _refuse_unused_flags(project_type: ProjectType, request: InitRequest) -> Non
                 f"No provider '{request.provider_slug}'. Choose: {', '.join(PROVIDERS_BY_SLUG)}."
             )
         if not project_type.asks_provider:
-            raise UsageError("--provider is only for projects of type llm-app.")
+            raise UsageError("--provider is only for projects that call an LLM.")
     if request.target is not None and not project_type.asks_target:
         raise UsageError("--target is only for projects of type tabular.")
     if request.vector_store is not None and "rag" not in project_type.options:
         raise UsageError("--vector-store is only for projects of type llm-app.")
+    if request.framework is not None and "agent" not in project_type.options:
+        raise UsageError("--framework is only for projects of type llm-app.")
+    if request.tracing is not None and "tracing" not in project_type.options:
+        raise UsageError("--tracing is only for projects of type llm-app.")
 
 
 def _plan_pyproject(

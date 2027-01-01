@@ -1,0 +1,38 @@
+{% set is_langfuse = options.tracing.value == "langfuse" %}
+"""Record every step of a request, its time and its cost, in {{ "Langfuse" if is_langfuse else "Phoenix" }}."""
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+{% if is_langfuse %}
+from langfuse import Langfuse
+{% else %}
+from phoenix.otel import TracerProvider
+{% endif %}
+
+
+{% if is_langfuse %}
+def start_tracing() -> Langfuse:
+    """Connect with the LANGFUSE_ keys from .env."""
+    raise NotImplementedError
+{% else %}
+def start_tracing() -> TracerProvider:
+    """Connect to PHOENIX_COLLECTOR_ENDPOINT from .env."""
+    raise NotImplementedError
+{% endif %}
+
+
+@contextmanager
+def trace_step(name: str, **details: str | int | float) -> Iterator[None]:
+    """Time the code inside `with trace_step("search"):` as one step of the request."""
+    raise NotImplementedError
+
+
+def record_usage(model: str, input_tokens: int, output_tokens: int) -> None:
+    """Add the tokens of a model call to the current step, which gives its cost."""
+    raise NotImplementedError
+
+
+def stop_tracing() -> None:
+    """Send what is still waiting. Without it, a short script loses its last steps."""
+    raise NotImplementedError

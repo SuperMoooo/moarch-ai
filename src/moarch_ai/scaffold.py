@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from moarch_ai.file_plan import insert_at_anchor
-from moarch_ai.options import ProjectOptions, Tracking
+from moarch_ai.options import AgentFramework, ProjectOptions, Tracing, Tracking
 from moarch_ai.render import render
 from moarch_ai.specs import MakeCommand, ModelEntry, Module, ParamValue, SettingValue
 
@@ -69,37 +69,89 @@ def render_project(options: ProjectOptions) -> dict[str, GeneratedFile]:
 def modules_for(options: ProjectOptions) -> tuple[Module, ...]:
     """The project's Python files, in the order to write them."""
     modules = list(options.type.modules)
-    names = [module.name for module in modules]
-    if options.has("agent"):
-        after_answer = names.index("answer") + 1
-        modules[after_answer:after_answer] = [
-            Module("tools", "The functions the model can call"),
-            Module("agent", "Call the model, run its tools, repeat"),
-        ]
-    if options.has("rag"):
-        before_answer = names.index("answer")
-        modules[before_answer:before_answer] = [
-            Module("ingest", "Documents to chunks, vectors and the store"),
-            Module("retrieval", "One question to the closest chunks"),
-        ]
     if options.has("tracking"):
-        after_config = next(i for i, name in enumerate(names) if name.endswith("_config")) + 1
-        modules.insert(after_config, Module("tracking", "Record each run", "shared/tracking.py.j2"))
+        _insert_after_config(
+            modules, Module("tracking", "Record each run", "shared/tracking.py.j2")
+        )
+    if options.has("tracing"):
+        _insert_after_config(modules, Module("tracing", "Record every step, its time and cost"))
+    if options.type.slug == "llm-app":
+        answer = next(i for i, module in enumerate(modules) if module.name == "answer")
+        modules[answer : answer + 1] = [
+            *_modules_before_answer(options),
+            modules[answer],
+            *_agent_modules(options),
+        ]
+    if options.has("guardrails"):
+        modules.append(
+            Module("evals/run_attacks", "How many attacks get through", in_package=False)
+        )
+    if options.has("agent-sdk"):
+        modules.append(
+            Module("sdk_version/agent_sdk", "The same agent on the Agent SDK", in_package=False)
+        )
     if options.has("api"):
         modules.append(Module("api", "The project over HTTP", "shared/api.py.j2"))
     return tuple(modules)
 
 
+def _insert_after_config(modules: list[Module], module: Module) -> None:
+    config = next(i for i, other in enumerate(modules) if other.name.endswith("_config"))
+    modules.insert(config + 1, module)
+
+
+def _modules_before_answer(options: ProjectOptions) -> list[Module]:
+    modules = []
+    if options.has("guardrails"):
+        modules.append(Module("guardrails", "Check what goes in and what comes out"))
+    if options.has("rag"):
+        modules += [
+            Module("ingest", "Documents to chunks, vectors and the store"),
+            Module("retrieval", "One question to the closest chunks"),
+        ]
+    if options.has("hybrid-search"):
+        modules.append(Module("hybrid_search", "Keywords and meaning together, then reranked"))
+    return modules
+
+
+def _agent_modules(options: ProjectOptions) -> list[Module]:
+    if not options.has("agent"):
+        return []
+    modules = [Module("tools", "The functions the model can call")]
+    if options.has("mcp-client"):
+        modules.append(Module("mcp_client", "The tools of other MCP servers"))
+    if options.framework is AgentFramework.LANGGRAPH:
+        template = "llm-app/agent_langgraph.py.j2"
+        modules.append(Module("agent", "The agent as a LangGraph graph", template))
+    else:
+        modules.append(Module("agent", "Call the model, run its tools, repeat"))
+    if options.has("mcp-server"):
+        modules.append(Module("mcp_server", "Your tools, for other AI apps"))
+    return modules
+
+
+_OPTION_COMMANDS = {
+    "rag": MakeCommand("ingest", "ingest", "Chunk, embed and store data/docs/"),
+    "agent": MakeCommand("agent", "agent", "Give the agent one task", "INPUT", '"note: buy milk"'),
+    "mcp-client": MakeCommand("mcp-tools", "mcp_client", "List the tools of each MCP server"),
+    "guardrails": MakeCommand(
+        "attacks", "evals/run_attacks", "Attack the app, count what gets through", in_package=False
+    ),
+    "agent-sdk": MakeCommand(
+        "run-sdk",
+        "sdk_version/agent_sdk",
+        "The same task on the Agent SDK",
+        "INPUT",
+        '"plan my trip"',
+        in_package=False,
+    ),
+}
+
+
 def commands_for(options: ProjectOptions) -> tuple[MakeCommand, ...]:
     """The `make` targets that run a module of the project."""
-    commands = list(options.type.commands)
-    if options.has("rag"):
-        commands.append(MakeCommand("ingest", "ingest", "Chunk, embed and store data/docs/"))
-    if options.has("agent"):
-        commands.append(
-            MakeCommand("agent", "agent", "Give the agent one task", "INPUT", '"order 1042?"')
-        )
-    return tuple(commands)
+    added = [command for key, command in _OPTION_COMMANDS.items() if options.has(key)]
+    return (*options.type.commands, *added)
 
 
 def inserts_for(options: ProjectOptions) -> list[AnchorInsert]:
@@ -111,21 +163,56 @@ def inserts_for(options: ProjectOptions) -> list[AnchorInsert]:
         ("rag", f"{package}/config.py", "paths"),
         ("rag", f"{package}/app_config.py", "settings"),
         ("rag", "configs/app.yaml", "settings"),
-        ("rag", "Makefile", "commands"),
+        ("hybrid-search", f"{package}/app_config.py", "settings"),
+        ("hybrid-search", "configs/app.yaml", "settings"),
         ("agent", f"{package}/app_config.py", "settings"),
         ("agent", "configs/app.yaml", "settings"),
-        ("agent", "Makefile", "commands"),
+        ("mcp-client", f"{package}/app_config.py", "settings"),
+        ("mcp-client", "configs/app.yaml", "settings"),
         ("api", "Makefile", "commands"),
     ):
         if options.has(option):
             file_name = path.rsplit("/", 1)[-1].removeprefix(".")
             snippet = render(f"inserts/{option}/{file_name}.j2", context)
             inserts.append(AnchorInsert(path, anchor, snippet))
-    if options.tracking is Tracking.WANDB:
-        inserts.append(AnchorInsert(".env.example", "keys", "WANDB_API_KEY=\n"))
+    if options.has("guardrails"):
+        attacks = 'ATTACKS = ROOT / "evals" / "attacks_v1.jsonl"\n'
+        inserts.append(AnchorInsert(f"{package}/config.py", "paths", attacks))
+    for key, command in _OPTION_COMMANDS.items():
+        if options.has(key):
+            snippet = render("inserts/shared/Makefile.j2", {**context, "command": command})
+            inserts.append(AnchorInsert("Makefile", "commands", snippet))
+    inserts += [
+        AnchorInsert(".env.example", "keys", "".join(f"{line}\n" for line in lines))
+        for lines in _option_keys(options)
+    ]
     for name in options.added_models:
         inserts += _model_inserts(options, name)
     return inserts
+
+
+def _option_keys(options: ProjectOptions) -> list[tuple[str, ...]]:
+    """The lines each option adds to `.env.example`."""
+    keys: list[tuple[str, ...]] = []
+    if options.tracking is Tracking.WANDB:
+        keys.append(("WANDB_API_KEY=",))
+    if options.tracing is Tracing.LANGFUSE:
+        keys.append(
+            (
+                "LANGFUSE_PUBLIC_KEY=",
+                "LANGFUSE_SECRET_KEY=",
+                "LANGFUSE_BASE_URL=https://cloud.langfuse.com",
+            )
+        )
+    if options.tracing is Tracing.PHOENIX:
+        keys.append(("PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006",))
+    if options.has("api"):
+        keys.append(
+            ("# What callers of the API must send. Make one: openssl rand -hex 32", "API_KEY=")
+        )
+    if options.has("agent-sdk") and options.provider_slug != "claude":
+        keys.append(("ANTHROPIC_API_KEY=",))
+    return keys
 
 
 def _model_inserts(options: ProjectOptions, name: str) -> list[AnchorInsert]:
@@ -179,7 +266,11 @@ def _project_templates(options: ProjectOptions) -> list[tuple[str, str]]:
         ("LICENSE", "project/LICENSE.j2"),
     ]
     if options.has("ci"):
-        templates.append((".github/workflows/ci.yml", "project/ci.yml.j2"))
+        templates += [
+            (".github/workflows/ci.yml", "project/ci.yml.j2"),
+            (".github/workflows/audit.yml", "project/audit.yml.j2"),
+            (".github/dependabot.yml", "project/dependabot.yml.j2"),
+        ]
     if options.has("guide"):
         templates += [("AGENTS.md", "project/AGENTS.md.j2"), ("CLAUDE.md", "project/CLAUDE.md.j2")]
     if options.has("docker"):
@@ -191,16 +282,31 @@ def _project_templates(options: ProjectOptions) -> list[tuple[str, str]]:
 
 
 def _content_templates(options: ProjectOptions) -> list[tuple[str, str]]:
-    templates = [
-        ("README.md", "project/README.md.j2"),
-        (config_path(options), "project/settings.yaml.j2"),
-    ]
+    templates = [("README.md", "project/README.md.j2")]
+    if options.type.has_models:
+        templates.append((config_path(options), "project/settings.yaml.j2"))
+    if _has_security_page(options):
+        templates.append(("SECURITY.md", "project/SECURITY.md.j2"))
     prompts = f"{options.name.package}/prompts"
     if options.type.slug == "llm-app":
         templates += [
             (f"{prompts}/answer_v1.md", "content/answer_v1.md.j2"),
             ("evals/golden_v1.jsonl", "content/golden_answers.jsonl.j2"),
         ]
+    if options.type.slug == "agent-harness":
+        templates += [
+            (f"{prompts}/agent_v1.md", "content/harness_agent_v1.md.j2"),
+            ("evals/tasks_v1.jsonl", "content/harness_tasks.jsonl.j2"),
+            ("sandbox/shopping.md", "content/notes_shopping.md.j2"),
+            ("sandbox/trip.md", "content/notes_trip.md.j2"),
+        ]
+    if options.type.slug == "mcp-server":
+        templates += [
+            ("notes/shopping.md", "content/notes_shopping.md.j2"),
+            ("notes/trip.md", "content/notes_trip.md.j2"),
+        ]
+    if options.has("guardrails"):
+        templates.append(("evals/attacks_v1.jsonl", "content/attacks.jsonl.j2"))
     if options.type.slug == "embedding-search":
         templates.append(("evals/golden_v1.jsonl", "content/golden_search.jsonl.j2"))
     if options.type.slug == "llm-fine-tuning":
@@ -212,6 +318,10 @@ def _content_templates(options: ProjectOptions) -> list[tuple[str, str]]:
     if options.has("notebook"):
         templates.append(("notebooks/01-eda.ipynb", "content/01-eda.ipynb.j2"))
     return templates
+
+
+def _has_security_page(options: ProjectOptions) -> bool:
+    return options.has("api") or options.type.slug in {"llm-app", "agent-harness", "mcp-server"}
 
 
 def _package_markers(options: ProjectOptions) -> list[str]:
@@ -251,7 +361,9 @@ def _context(options: ProjectOptions) -> dict[str, object]:
         "models_yaml": "".join(model_yaml(model) for model in options.models),
         "setting_types": {key: _type_name(value) for key, value in settings.items()},
         "model_setting_types": {
-            key: _type_name(value) for key, value in options.models[0].settings.items()
+            key: _type_name(value)
+            for model in options.models[:1]
+            for key, value in model.settings.items()
         },
         "config_class": "TrainConfig" if options.type.is_trained else "AppConfig",
         "config_module": "train_config" if options.type.is_trained else "app_config",
@@ -260,6 +372,7 @@ def _context(options: ProjectOptions) -> dict[str, object]:
         "commands": commands_for(options),
         "python_version": PYTHON_VERSION,
         "provider": options.provider,
+        "has_security_page": _has_security_page(options),
     }
 
 

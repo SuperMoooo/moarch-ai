@@ -10,6 +10,7 @@ _TRAIN_CONFIG = Module(
     "train_config", "configs/train.yaml as typed classes", "shared/settings.py.j2"
 )
 _APP_CONFIG = Module("app_config", "configs/app.yaml as typed classes", "shared/settings.py.j2")
+_PROMPT_FILES = Module("prompt_files", "Read a prompt from prompts/", "shared/prompt_files.py.j2")
 
 _MATPLOTLIB_TABLES = ("matplotlib", "pandas", "scikit-learn")
 _VISION = (*_MATPLOTLIB_TABLES, "pillow", "torch", "torchvision")
@@ -588,12 +589,12 @@ RECOMMENDER = ProjectType(
 LLM_APP = ProjectType(
     slug="llm-app",
     area="Apps",
-    summary="Answers with an LLM: chat, extraction, RAG or an agent",
+    summary="Answers with an LLM: chat, extraction, RAG, an agent or MCP",
     modules=(
         _APP_CONFIG,
         Module("llm", "The only file that calls the model"),
         Module("schemas", "The shape of a structured answer"),
-        Module("prompt_files", "Read a prompt from prompts/"),
+        _PROMPT_FILES,
         Module("answer", "One question to one answer"),
         Module("evals/graders", "One answer to a score", in_package=False),
         Module("evals/run_evals", "Every golden question to a score table", in_package=False),
@@ -606,9 +607,68 @@ LLM_APP = ProjectType(
     settings={"prompt": "answer_v1"},
     packages=("pydantic",),
     asks_provider=True,
-    options=("rag", "agent"),
+    options=(
+        "rag",
+        "hybrid-search",
+        "agent",
+        "mcp-server",
+        "mcp-client",
+        "guardrails",
+        "tracing",
+    ),
     folders=("evals/results",),
     api=Api("/chat", "chat", "Answer one message", {"text": "str"}, {"message": "str"}),
+)
+
+AGENT_HARNESS = ProjectType(
+    slug="agent-harness",
+    area="Apps",
+    summary="Runs an agent in a loop you build, with permissions and limits",
+    modules=(
+        _APP_CONFIG,
+        Module("tools", "What the agent can do in the sandbox folder"),
+        Module("llm", "The only file that calls the model"),
+        _PROMPT_FILES,
+        Module("permissions", "Allow, ask or deny each tool call"),
+        Module("limits", "When to stop, and how much output to keep"),
+        Module("run_log", "One JSON line per step"),
+        Module("loop", "Call the model, run its tools, repeat"),
+        Module("evals/graders", "One run to a score", in_package=False),
+        Module("evals/run_evals", "Every task to a score table", in_package=False),
+    ),
+    commands=(
+        MakeCommand("run", "loop", "Give the agent one task", "INPUT", '"plan my trip"'),
+        MakeCommand("evals", "evals/run_evals", "Score every task", in_package=False),
+    ),
+    models=(),
+    settings={
+        "prompt": "agent_v1",
+        "max_steps": 20,
+        "token_budget": 50_000,
+        "max_output_chars": 2000,
+        "command_timeout": 30,
+    },
+    asks_provider=True,
+    options=("agent-sdk",),
+    unavailable_options=("api", "docker", "tracking", "notebook"),
+    folders=("evals/results", "runs"),
+)
+
+MCP_SERVER = ProjectType(
+    slug="mcp-server",
+    area="Apps",
+    summary="Gives AI apps tools and data to use, over MCP",
+    modules=(
+        Module("tools", "Functions an AI app can call"),
+        Module("resources", "Data an AI app can read"),
+        Module("prompts", "Ready-made prompts an AI app can offer"),
+        Module("server", "Register all three and start the server"),
+        Module("try_server", "Connect as an AI app would, and call one tool"),
+    ),
+    commands=(MakeCommand("try", "try_server", "Connect to the server and call one tool"),),
+    models=(),
+    packages=("mcp",),
+    unavailable_options=("api", "tracking", "notebook"),
 )
 
 EMBEDDING_SEARCH = ProjectType(
@@ -700,6 +760,8 @@ PROJECT_TYPES: tuple[ProjectType, ...] = (
     ANOMALY_DETECTION,
     RECOMMENDER,
     LLM_APP,
+    AGENT_HARNESS,
+    MCP_SERVER,
     EMBEDDING_SEARCH,
     REINFORCEMENT_LEARNING,
 )

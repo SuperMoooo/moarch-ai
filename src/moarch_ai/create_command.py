@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -14,8 +15,10 @@ from moarch_ai.manifest import ProjectManifest, hash_content
 from moarch_ai.naming import parse_model_function_name, parse_model_id
 from moarch_ai.options import (
     OPTIONS_BY_KEY,
+    AgentFramework,
     OptionsError,
     ProjectOptions,
+    Tracing,
     Tracking,
     VectorStore,
 )
@@ -30,7 +33,7 @@ from moarch_ai.project_writer import (
 )
 from moarch_ai.pyproject_file import add_requirements, set_torch_build
 from moarch_ai.scaffold import config_path, inserts_for, render_project
-from moarch_ai.terminal import OK, console
+from moarch_ai.terminal import OK, WARNING, console
 
 
 @dataclass(frozen=True)
@@ -42,6 +45,8 @@ class CreateOptionRequest:
     dry_run: bool
     install: bool
     tracking: Tracking = Tracking.NONE
+    tracing: Tracing = Tracing.NONE
+    framework: AgentFramework = AgentFramework.NONE
     vector_store: VectorStore | None = None
 
 
@@ -64,7 +69,11 @@ def run_create_option(request: CreateOptionRequest) -> None:
         return
     try:
         updated = current.with_added(
-            request.key, tracking=request.tracking, vector_store=request.vector_store
+            request.key,
+            tracking=request.tracking,
+            tracing=request.tracing,
+            framework=request.framework,
+            vector_store=request.vector_store,
         )
     except OptionsError as error:
         raise UsageError(str(error)) from error
@@ -80,6 +89,7 @@ def run_create_option(request: CreateOptionRequest) -> None:
         print_packages(added_packages)
         refuse_conflicts(plan)
         return
+    skipped = _skipped_changes(root, manifest, updated, plan)
     manifest.options = updated
     write_and_record(root, manifest, plan)
     for label in added:
@@ -87,6 +97,7 @@ def run_create_option(request: CreateOptionRequest) -> None:
     for path in plan.files:
         marker = "~" if path in plan.edits else "+"
         console.print(f"  {marker} {escape(path)}", highlight=False)
+    _print_skipped(skipped)
     if request.install:
         add_packages(root, added_packages)
     elif added_packages.runtime or added_packages.development:
@@ -98,6 +109,8 @@ def run_create_model(request: CreateModelRequest) -> None:
     root = request.project_root.resolve()
     manifest = ProjectManifest.load_writable(root)
     current = manifest.options
+    if not current.type.has_models:
+        raise UsageError(f"A project of type {current.type.slug} calls no model.")
     has_builder = current.type.builder is not None
     name = (parse_model_function_name if has_builder else parse_model_id)(request.name)
     if name in _listed_models(root / config_path(current)):
@@ -142,6 +155,30 @@ def plan_changes(root: Path, manifest: ProjectManifest, updated: ProjectOptions)
         ):
             plan.edit(path, file.content)
     return plan
+
+
+def _skipped_changes(
+    root: Path, manifest: ProjectManifest, updated: ProjectOptions, plan: FilePlan
+) -> dict[str, str]:
+    """What [updated] changes in files the owner edited, as a diff to copy from."""
+    current_files = render_project(manifest.options)
+    skipped = {}
+    for path, file in render_project(updated).items():
+        before = current_files.get(path)
+        if before is None or before.content == file.content or path in plan.files:
+            continue
+        if (root / path).exists():
+            lines = difflib.unified_diff(
+                before.content.splitlines(), file.content.splitlines(), n=0, lineterm=""
+            )
+            skipped[path] = "\n".join(list(lines)[2:])
+    return skipped
+
+
+def _print_skipped(skipped: dict[str, str]) -> None:
+    for path, diff in skipped.items():
+        console.print(f"\n{WARNING} You edited {escape(path)}, so add this to it yourself:")
+        console.print(diff, markup=False, highlight=False)
 
 
 def _is_untouched(root: Path, manifest: ProjectManifest, path: str) -> bool:

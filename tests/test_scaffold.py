@@ -2,6 +2,7 @@
 
 import ast
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -15,15 +16,19 @@ from projects import every_option_of, options_with
 from moarch_ai.dependencies import dependencies_for
 from moarch_ai.options import (
     OPTIONS,
+    AgentFramework,
     OptionsError,
     ProjectOptions,
     Target,
     TorchBuild,
+    Tracing,
     VectorStore,
     options_for,
 )
 from moarch_ai.project_types import (
+    AGENT_HARNESS,
     LLM_APP,
+    MCP_SERVER,
     PROJECT_TYPES,
     REINFORCEMENT_LEARNING,
     TABULAR,
@@ -81,6 +86,8 @@ def test_generated_code_is_lint_clean_after_init_formats_it(
 
 @every_type
 def test_yaml_and_typed_settings_hold_the_same_keys_and_types(project_type: ProjectType) -> None:
+    if not project_type.has_models:
+        pytest.skip("It has no settings file.")
     options = options_with(project_type, every_option_of(project_type))
     files = render_project(options)
     config_module = "train_config" if project_type.is_trained else "app_config"
@@ -91,6 +98,7 @@ def test_yaml_and_typed_settings_hold_the_same_keys_and_types(project_type: Proj
     settings_class = namespace["TrainConfig" if project_type.is_trained else "AppConfig"]
     _assert_matches(settings_class, data)
     assert len(data["models"]) == 2
+    assert len(data.get("mcp_servers", ["one", "two"])) == 2
     for model in data["models"]:
         _assert_matches(namespace["ModelConfig"], model)
 
@@ -159,10 +167,83 @@ def test_a_tabular_project_can_predict_numbers() -> None:
     assert "-> float:" in files["demoproject/predict.py"].content
 
 
-def test_rag_with_qdrant_uses_its_client() -> None:
-    options = replace(options_with(LLM_APP, frozenset({"rag"})), vector_store=VectorStore.QDRANT)
-    assert "QdrantClient" in render_project(options)["demoproject/ingest.py"].content
-    assert "qdrant-client" in dependencies_for(options).runtime
+@pytest.mark.parametrize(
+    ("store", "client", "package"),
+    [
+        (VectorStore.QDRANT, "QdrantClient", "qdrant-client"),
+        (VectorStore.CHROMA, "chromadb", "chromadb"),
+    ],
+)
+def test_rag_uses_the_client_of_its_store(store: VectorStore, client: str, package: str) -> None:
+    options = replace(options_with(LLM_APP, frozenset({"rag"})), vector_store=store)
+    assert client in render_project(options)["demoproject/ingest.py"].content
+    assert package in dependencies_for(options).runtime
+
+
+@pytest.mark.parametrize(
+    ("option", "needed"),
+    [("hybrid-search", "rag"), ("mcp-server", "agent"), ("mcp-client", "agent")],
+)
+def test_an_option_brings_the_one_it_builds_on(option: str, needed: str) -> None:
+    assert options_with(LLM_APP, frozenset({option})).has(needed)
+
+
+def test_langgraph_replaces_the_loop_and_still_calls_the_model_through_llm() -> None:
+    options = replace(
+        options_with(LLM_APP, frozenset({"agent"})), framework=AgentFramework.LANGGRAPH
+    )
+    source = render_project(options)["demoproject/agent.py"].content
+    assert "def build_graph(" in source
+    assert "def run_agent(" in source
+    assert "langgraph" in dependencies_for(options).runtime
+    assert not [name for name in dependencies_for(options).runtime if "langchain" in name]
+    with pytest.raises(OptionsError, match="needs the agent"):
+        replace(options_with(LLM_APP, frozenset()), framework=AgentFramework.LANGGRAPH)
+
+
+def test_phoenix_replaces_langfuse() -> None:
+    options = replace(options_with(LLM_APP, frozenset({"tracing"})), tracing=Tracing.PHOENIX)
+    files = render_project(options)
+    assert "langfuse" not in files["demoproject/tracing.py"].content.lower()
+    assert "PHOENIX_COLLECTOR_ENDPOINT=" in files[".env.example"].content
+
+
+@every_type
+def test_an_api_refuses_everyone_until_its_checks_are_written(project_type: ProjectType) -> None:
+    if project_type.api is None:
+        pytest.skip("It has no API.")
+    files = render_project(options_with(project_type, frozenset({"api"})))
+    api = files["demoproject/api.py"].content
+    assert "dependencies=[Depends(require_api_key), Depends(limit_requests)]" in api
+    assert "API_KEY=" in files[".env.example"].content
+    assert "require_api_key" in files["SECURITY.md"].content
+
+
+def test_the_security_page_names_only_files_the_project_has() -> None:
+    for project_type in (LLM_APP, AGENT_HARNESS, MCP_SERVER):
+        every = every_option_of(project_type)
+        for keys in (frozenset[str](), *(frozenset({key}) for key in every), every):
+            files = render_project(options_with(project_type, keys))
+            names = {path.rsplit("/", 1)[-1] for path in files}
+            named = re.findall(r"`([a-z_]+\.py)`", files["SECURITY.md"].content)
+            assert set(named) <= names, keys
+
+
+def test_attacks_follow_what_the_app_can_do() -> None:
+    def groups(*keys: str) -> set[str]:
+        files = render_project(options_with(LLM_APP, frozenset({"guardrails", *keys})))
+        lines = files["evals/attacks_v1.jsonl"].content.splitlines()
+        return {json.loads(line)["group"] for line in lines}
+
+    assert groups() == {"direct", "leak"}
+    assert groups("rag", "agent") == {"direct", "leak", "indirect", "tool_abuse"}
+
+
+def test_an_mcp_server_has_no_settings_and_serves_over_http_in_docker() -> None:
+    files = render_project(options_with(MCP_SERVER, every_option_of(MCP_SERVER)))
+    assert not [path for path in files if path.startswith("configs/")]
+    assert "demoproject/api.py" not in files
+    assert '"demoproject.server", "--http"' in files["Dockerfile"].content
 
 
 def test_docker_brings_the_api_it_serves() -> None:
@@ -183,7 +264,7 @@ def test_the_gpu_choice_names_the_cuda_index() -> None:
 
 def test_option_keys_and_type_slugs_are_unique() -> None:
     assert len({option.key for option in OPTIONS}) == len(OPTIONS)
-    assert len({project_type.slug for project_type in PROJECT_TYPES}) == 17
+    assert len({project_type.slug for project_type in PROJECT_TYPES}) == len(PROJECT_TYPES)
 
 
 def test_the_notebook_is_valid_json() -> None:

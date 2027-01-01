@@ -1,0 +1,8 @@
+.PHONY: {{ command.name }}
+{% if command.argument %}
+# {{ command.usage }}
+{% endif %}
+{{ command.name }}:
+	uv run python -m {{ (package ~ "/" ~ command.module if command.in_package else command.module) | replace("/", ".") }}{% if command.argument %} "$({{ command.argument }})"{% endif %}
+
+

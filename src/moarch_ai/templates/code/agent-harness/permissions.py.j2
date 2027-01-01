@@ -1,0 +1,27 @@
+"""Decide whether a tool call may run. The model proposes; this file decides."""
+
+from enum import StrEnum
+from pathlib import Path
+
+
+class Decision(StrEnum):
+    """What happens to a tool call."""
+
+    ALLOW = "allow"
+    ASK = "ask"
+    DENY = "deny"
+
+
+def is_in_sandbox(path: Path) -> bool:
+    """Say whether the path, with `..` and links followed, is inside SANDBOX_DIR."""
+    raise NotImplementedError
+
+
+def check_tool_call(name: str, arguments: dict[str, object]) -> Decision:
+    """Allow tools that only read, ask for the rest, deny a path outside the sandbox."""
+    raise NotImplementedError
+
+
+def ask_person(name: str, arguments: dict[str, object]) -> bool:
+    """Show the call in the terminal and return whether the person says yes."""
+    raise NotImplementedError

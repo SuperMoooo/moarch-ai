@@ -1,0 +1,11 @@
+"""Data an AI app can read. Reading never changes anything."""
+
+
+def list_notes() -> list[str]:
+    """Return the name of every note. Served at `notes://all`."""
+    raise NotImplementedError
+
+
+def read_note(name: str) -> str:
+    """Return the text of one note in NOTES_DIR. Served at `notes://{name}`."""
+    raise NotImplementedError

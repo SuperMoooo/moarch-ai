@@ -32,8 +32,23 @@ class Tracking(StrEnum):
 class VectorStore(StrEnum):
     """Where RAG keeps the embedded chunks."""
 
-    CHROMA = "chroma"
     QDRANT = "qdrant"
+    CHROMA = "chroma"
+
+
+class AgentFramework(StrEnum):
+    """What runs the agent's loop: the owner's own code, or a library."""
+
+    NONE = "none"
+    LANGGRAPH = "langgraph"
+
+
+class Tracing(StrEnum):
+    """Where an app's steps are recorded, with their time and cost."""
+
+    NONE = "none"
+    LANGFUSE = "langfuse"
+    PHOENIX = "phoenix"
 
 
 class Target(StrEnum):
@@ -55,7 +70,13 @@ class Option:
 
 OPTIONS: tuple[Option, ...] = (
     Option("rag", "RAG: answer from your own documents"),
+    Option("hybrid-search", "Hybrid search: RAG with keywords and reranking", needs=("rag",)),
     Option("agent", "Agent: the model can call your functions"),
+    Option("mcp-server", "MCP server: other AI apps can use your tools", needs=("agent",)),
+    Option("mcp-client", "MCP client: your agent can use other servers' tools", needs=("agent",)),
+    Option("guardrails", "Guardrails: check messages and answers, and attack your own app"),
+    Option("tracing", "Tracing: record every step, with Langfuse or Phoenix"),
+    Option("agent-sdk", "Claude Agent SDK: the same agent on a ready-made harness"),
     Option("ci", "CI: lint and types on GitHub Actions", is_default=True),
     Option("guide", "AGENTS.md: rules for AI coding agents", is_default=True),
     Option("tracking", "Experiment tracking: MLflow or Weights & Biases"),
@@ -64,7 +85,18 @@ OPTIONS: tuple[Option, ...] = (
     Option("notebook", "Notebook: a starter 01-eda.ipynb"),
 )
 OPTIONS_BY_KEY = {option.key: option for option in OPTIONS}
-_TYPE_ONLY_OPTIONS = frozenset({"rag", "agent"})
+_TYPE_ONLY_OPTIONS = frozenset(
+    {
+        "rag",
+        "hybrid-search",
+        "agent",
+        "mcp-server",
+        "mcp-client",
+        "guardrails",
+        "tracing",
+        "agent-sdk",
+    }
+)
 
 
 def options_for(project_type: ProjectType) -> tuple[Option, ...]:
@@ -72,7 +104,8 @@ def options_for(project_type: ProjectType) -> tuple[Option, ...]:
     return tuple(
         option
         for option in OPTIONS
-        if option.key not in _TYPE_ONLY_OPTIONS or option.key in project_type.options
+        if option.key in project_type.options
+        or option.key not in _TYPE_ONLY_OPTIONS | set(project_type.unavailable_options)
     )
 
 
@@ -91,34 +124,48 @@ class ProjectOptions:
     torch_build: TorchBuild = TorchBuild.CPU
     tracking: Tracking = Tracking.NONE
     provider_slug: str = "claude"
-    vector_store: VectorStore = VectorStore.CHROMA
+    vector_store: VectorStore = VectorStore.QDRANT
+    framework: AgentFramework = AgentFramework.NONE
+    tracing: Tracing = Tracing.NONE
     target: Target = Target.CLASSES
     added_models: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """Adds the options others need and refuses answers that do not fit."""
-        needed = {need for key in self.keys for need in OPTIONS_BY_KEY[key].needs}
-        object.__setattr__(self, "keys", frozenset(self.keys | needed))
         available = {option.key for option in options_for(self.type)}
+        needed = {need for key in self.keys for need in OPTIONS_BY_KEY[key].needs}
+        object.__setattr__(self, "keys", frozenset(self.keys | (needed & available)))
         if unavailable := sorted(self.keys - available):
             raise OptionsError(
                 f"A project of type {self.type.slug} cannot have: {', '.join(unavailable)}."
             )
         if ("tracking" in self.keys) != (self.tracking is not Tracking.NONE):
             raise OptionsError("Experiment tracking needs a tool: mlflow or wandb.")
+        if ("tracing" in self.keys) != (self.tracing is not Tracing.NONE):
+            raise OptionsError("Tracing needs a tool: langfuse or phoenix.")
+        if self.framework is not AgentFramework.NONE and "agent" not in self.keys:
+            raise OptionsError("A framework needs the agent option.")
 
     def has(self, key: str) -> bool:
         """Whether the project has the option [key]."""
         return key in self.keys
 
     def with_added(
-        self, key: str, *, tracking: Tracking, vector_store: VectorStore | None
+        self,
+        key: str,
+        *,
+        tracking: Tracking = Tracking.NONE,
+        tracing: Tracing = Tracing.NONE,
+        framework: AgentFramework = AgentFramework.NONE,
+        vector_store: VectorStore | None = None,
     ) -> ProjectOptions:
         """These options with [key] added, as if `init` had ticked it."""
         return replace(
             self,
             keys=self.keys | {key},
             tracking=tracking if key == "tracking" else self.tracking,
+            tracing=tracing if key == "tracing" else self.tracing,
+            framework=framework if key == "agent" else self.framework,
             vector_store=vector_store or self.vector_store,
         )
 

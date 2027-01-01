@@ -1,0 +1,17 @@
+"""The tools in tools.py, offered to other AI apps over MCP."""
+
+from mcp.server import MCPServer
+
+
+def create_server() -> MCPServer:
+    """Register every function of `list_tools()` with its name and description."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Start the server. The AI app that uses it runs this file and talks to it."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

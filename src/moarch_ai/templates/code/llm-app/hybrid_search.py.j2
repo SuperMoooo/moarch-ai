@@ -1,0 +1,40 @@
+"""Find chunks by words and by meaning, then sort them with a second model."""
+
+from bm25s import BM25
+from sentence_transformers import CrossEncoder
+
+from {{ package }}.ingest import Chunk
+
+
+def build_keyword_index(chunks: list[Chunk]) -> BM25:
+    """Index every stored chunk by the words in it."""
+    raise NotImplementedError
+
+
+def search_keywords(
+    index: BM25, chunks: list[Chunk], question: str, n_candidates: int
+) -> list[Chunk]:
+    """Return the chunks that share the most telling words with the question."""
+    raise NotImplementedError
+
+
+def merge_rankings(rankings: list[list[Chunk]]) -> list[Chunk]:
+    """Join several rankings into one; a chunk high in any of them comes first."""
+    raise NotImplementedError
+
+
+def load_reranker(name: str) -> CrossEncoder:
+    """Download the reranker, once, and load it."""
+    raise NotImplementedError
+
+
+def rerank(
+    reranker: CrossEncoder, question: str, chunks: list[Chunk], top_k: int
+) -> list[Chunk]:
+    """Score each chunk against the question and keep the best [top_k]."""
+    raise NotImplementedError
+
+
+def search_hybrid(question: str) -> list[Chunk]:
+    """Search by words and by meaning, merge both, rerank and return the best chunks."""
+    raise NotImplementedError

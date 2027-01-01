@@ -1,0 +1,16 @@
+"""The only file that calls the model, so changing provider changes one file."""
+
+from dataclasses import dataclass
+
+{{ provider.client_import }}
+
+from {{ package }}.app_config import ModelConfig
+
+
+{% include "code/shared/llm_tool_types.py.j2" %}
+
+
+{% include "code/shared/llm_client.py.j2" %}
+
+
+{% include "code/shared/llm_ask_with_tools.py.j2" %}

@@ -7,7 +7,7 @@ import pytest
 from moarch_ai import init_command
 from moarch_ai.init_command import InitRequest, run_init
 from moarch_ai.manifest import ProjectManifest
-from moarch_ai.options import Target, TorchBuild, Tracking, VectorStore
+from moarch_ai.options import AgentFramework, Target, TorchBuild, Tracing, Tracking, VectorStore
 from moarch_ai.project_types import TYPES_BY_SLUG
 
 
@@ -20,6 +20,8 @@ def _request() -> InitRequest:
         target=None,
         provider_slug=None,
         vector_store=None,
+        framework=None,
+        tracing=None,
         tracking=None,
         torch_build=None,
         dry_run=False,
@@ -35,6 +37,9 @@ def _request() -> InitRequest:
         ("image-classification", {"tracking"}, ["type", "options", "tracking", "torch"]),
         ("llm-app", {"ci"}, ["type", "options", "provider"]),
         ("llm-app", {"rag"}, ["type", "options", "provider", "store", "torch"]),
+        ("llm-app", {"agent", "tracing"}, ["type", "options", "tracing", "framework", "provider"]),
+        ("agent-harness", {"ci"}, ["type", "options", "provider"]),
+        ("mcp-server", {"ci"}, ["type", "options"]),
     ],
 )
 def test_init_asks_what_the_type_needs(
@@ -61,6 +66,8 @@ def test_init_asks_what_the_type_needs(
         ("ask_target", "target", Target.NUMBERS),
         ("ask_provider", "provider", "ollama"),
         ("ask_vector_store", "store", VectorStore.QDRANT),
+        ("ask_framework", "framework", AgentFramework.LANGGRAPH),
+        ("ask_tracing", "tracing", Tracing.PHOENIX),
         ("ask_tracking", "tracking", Tracking.WANDB),
         ("ask_torch_build", "torch", TorchBuild.CUDA),
     ):

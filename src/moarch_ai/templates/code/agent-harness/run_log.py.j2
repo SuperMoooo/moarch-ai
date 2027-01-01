@@ -1,0 +1,33 @@
+"""Write one JSON line per step, so you can read later what the agent did."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Step:
+    """One tool call, what was decided about it and what it cost."""
+
+    number: int
+    tool: str
+    arguments: dict[str, object]
+    decision: str
+    n_output_chars: int
+    input_tokens: int
+    output_tokens: int
+    seconds: float
+
+
+def new_log_file() -> Path:
+    """Return a file in RUNS_DIR named after the current date and time."""
+    raise NotImplementedError
+
+
+def write_step(path: Path, step: Step) -> None:
+    """Add the step to the file as one line."""
+    raise NotImplementedError
+
+
+def read_steps(path: Path) -> list[Step]:
+    """Return every step of a run."""
+    raise NotImplementedError

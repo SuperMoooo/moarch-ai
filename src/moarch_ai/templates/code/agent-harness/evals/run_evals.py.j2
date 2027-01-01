@@ -1,0 +1,27 @@
+"""Give the agent every task, for every model in configs/app.yaml."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class EvalTask:
+    """One task, what its answer must say and the tool it needs."""
+
+    task: str
+    expected: str
+    tool: str
+
+
+def load_tasks(path: Path) -> list[EvalTask]:
+    """Read one task per line."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Run every task and save score, steps, tokens and seconds to EVAL_RESULTS_DIR."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

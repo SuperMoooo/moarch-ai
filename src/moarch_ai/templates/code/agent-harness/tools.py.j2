@@ -1,0 +1,39 @@
+"""What the agent can do. Every path stays inside SANDBOX_DIR."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Tool:
+    """A function, and what the model needs to know to use it."""
+
+    name: str
+    description: str
+    parameters: dict[str, object]
+    run: Callable[..., str]
+
+
+def list_files(folder: str = ".") -> str:
+    """Return the names of the files in a folder of the sandbox."""
+    raise NotImplementedError
+
+
+def read_file(path: str) -> str:
+    """Return the text of one file."""
+    raise NotImplementedError
+
+
+def search_text(text: str) -> str:
+    """Return every line that contains the text, with its file and line number."""
+    raise NotImplementedError
+
+
+def run_command(command: list[str]) -> str:
+    """Run a program in the sandbox for `command_timeout` at most, return its output."""
+    raise NotImplementedError
+
+
+def list_tools() -> dict[str, Tool]:
+    """Return every tool the agent may use, by name."""
+    raise NotImplementedError

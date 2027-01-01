@@ -47,7 +47,8 @@ jobs:
           - image-classification or segmentation or tabular or clustering or anomaly or grows
           - object-detection or image-generation or text-classification or language-model
           - recommender or time-series or reinforcement or audio
-          - fine-tuning or speech or llm-app or embedding
+          - fine-tuning or speech or embedding or mcp or harness
+          - llm-app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -6,7 +6,15 @@ from collections.abc import Iterable
 
 import questionary
 
-from moarch_ai.options import Option, Target, TorchBuild, Tracking, VectorStore
+from moarch_ai.options import (
+    AgentFramework,
+    Option,
+    Target,
+    TorchBuild,
+    Tracing,
+    Tracking,
+    VectorStore,
+)
 from moarch_ai.project_types import PROJECT_TYPES, TYPES_BY_SLUG
 from moarch_ai.providers import PROVIDERS
 from moarch_ai.specs import ProjectType
@@ -64,8 +72,34 @@ def ask_vector_store() -> VectorStore:
         _select(
             "Vector database:",
             [
-                questionary.Choice("Chroma", value=VectorStore.CHROMA.value),
                 questionary.Choice("Qdrant", value=VectorStore.QDRANT.value),
+                questionary.Choice("Chroma", value=VectorStore.CHROMA.value),
+            ],
+        )
+    )
+
+
+def ask_framework() -> AgentFramework:
+    """Asks what runs the agent's loop."""
+    return AgentFramework(
+        _select(
+            "The agent's loop:",
+            [
+                questionary.Choice("Written by you", value=AgentFramework.NONE.value),
+                questionary.Choice("LangGraph", value=AgentFramework.LANGGRAPH.value),
+            ],
+        )
+    )
+
+
+def ask_tracing() -> Tracing:
+    """Asks which tool records the app's steps."""
+    return Tracing(
+        _select(
+            "Tracing:",
+            [
+                questionary.Choice("Langfuse, online or self-hosted", value=Tracing.LANGFUSE.value),
+                questionary.Choice("Phoenix, on this computer", value=Tracing.PHOENIX.value),
             ],
         )
     )
