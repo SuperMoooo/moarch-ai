@@ -18,11 +18,12 @@ _WINDOWS_DEVICES = frozenset(
 # Folders a project has beside its package, and packages it may import.
 _TAKEN_PACKAGES = frozenset(
     {
-        "accelerate", "anthropic", "chromadb", "configs", "data", "datasets", "docs", "dotenv",
-        "evals", "fastapi", "google", "gymnasium", "jiwer", "joblib", "librosa", "matplotlib",
-        "mlflow", "mlruns", "models", "mypy", "notebooks", "numpy", "ollama", "openai", "pandas",
-        "peft", "pil", "pycocotools", "pydantic", "qdrant", "reports", "ruff", "scipy", "sklearn",
-        "soundfile", "tests", "tokenizers", "torch", "torchmetrics", "torchvision",
+        "accelerate", "anthropic", "bm25s", "chromadb", "configs", "data", "datasets", "docs",
+        "dotenv", "evals", "fastapi", "google", "gymnasium", "jiwer", "joblib", "langfuse",
+        "langgraph", "librosa", "matplotlib", "mcp", "mlflow", "mlruns", "models", "mypy",
+        "notebooks", "notes", "numpy", "ollama", "openai", "pandas", "peft", "phoenix", "pil",
+        "pycocotools", "pydantic", "qdrant", "reports", "ruff", "runs", "sandbox", "scipy",
+        "sklearn", "soundfile", "tests", "tokenizers", "torch", "torchmetrics", "torchvision",
         "transformers", "trl", "uvicorn", "wandb", "yaml",
     }
 )  # fmt: skip
@@ -51,6 +52,11 @@ class ProjectName:
                 "Pick a name of your own, such as 'leaf-doctor'."
             )
         return name
+
+    @classmethod
+    def of_existing(cls, saved_name: str) -> ProjectName:
+        """The name of a project that exists, even when `init` would refuse it today."""
+        return cls(tuple(_words(saved_name)))
 
     @property
     def distribution(self) -> str:

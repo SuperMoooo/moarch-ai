@@ -157,7 +157,7 @@ def _read_options(data: dict[str, object]) -> ProjectOptions:
     if provider_slug not in PROVIDERS_BY_SLUG:
         raise ValueError(provider_slug)
     return ProjectOptions(
-        name=ProjectName.parse(str(data["name"])),
+        name=ProjectName.of_existing(str(data["name"])),
         type=TYPES_BY_SLUG[str(data["type"])],
         keys=frozenset(_text_list(data, "options")),
         torch_build=TorchBuild(str(data["torch"])),

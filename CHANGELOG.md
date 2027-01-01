@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 01/01/2027
+
+- **Fixed:** `init` refuses project names that clash with what 0.2.0 added: `mcp`, `langgraph`,
+  `langfuse`, `phoenix`, `bm25s`, `notes`, `sandbox` and `runs`. A project called `mcp` hid the real
+  `mcp` library.
+
 ## 0.2.0 — 01/01/2027
 
 For AI engineers: agents, MCP, guardrails and tracing. Every new function is empty, like the others.
