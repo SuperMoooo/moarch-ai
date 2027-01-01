@@ -1,0 +1,49 @@
+"""Train every model in configs/train.yaml and keep the best one."""
+
+import torch
+from torch.utils.data import DataLoader
+from transformers import WhisperForConditionalGeneration, WhisperProcessor
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+type SpeechLoader = DataLoader[dict[str, torch.Tensor]]
+
+
+def train_one_epoch(
+    model: WhisperForConditionalGeneration,
+    loader: SpeechLoader,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> float:
+    """Train on every batch once and return the average loss."""
+    raise NotImplementedError
+
+
+def validate(
+    model: WhisperForConditionalGeneration,
+    processor: WhisperProcessor,
+    loader: SpeechLoader,
+    device: torch.device,
+) -> float:
+    """Return the word error rate, without training."""
+    raise NotImplementedError
+
+
+def train_model(config: TrainConfig, model_config: ModelConfig) -> float:
+    """Train one model for all its epochs and return its best word error rate."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config and fix the seed.
+    2. Score each model before training: Whisper already knows a lot.
+    3. Train each model in `config.models`.
+    4. Save the one with the lowest word error rate to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

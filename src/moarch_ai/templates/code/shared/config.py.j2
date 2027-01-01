@@ -1,0 +1,72 @@
+"""Paths and fixed constants. Settings you tune live in {{ config_path }}."""
+
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+
+{{ config_module | upper }} = ROOT / "configs" / "{{ config_path | replace("configs/", "") }}"
+{% if type.split_format or type.slug in ["clustering", "image-generation", "embedding-search"] %}
+
+# Data
+RAW_DIR = ROOT / "data" / "raw"
+{% endif %}
+{% if type.split_format or type.slug in ["clustering", "embedding-search"] %}
+PROCESSED_DIR = ROOT / "data" / "processed"
+{% endif %}
+{% if type.split_format %}
+{% set suffix = type.split_format | upper %}
+TRAIN_{{ suffix }} = PROCESSED_DIR / "train.{{ type.split_format }}"
+VAL_{{ suffix }} = PROCESSED_DIR / "val.{{ type.split_format }}"
+TEST_{{ suffix }} = PROCESSED_DIR / "test.{{ type.split_format }}"
+{% endif %}
+{% if type.slug in ["segmentation", "object-detection"] %}
+IMAGES_DIR = RAW_DIR / "images"
+{% endif %}
+{% if type.slug == "segmentation" %}
+MASKS_DIR = RAW_DIR / "masks"
+{% elif type.slug == "object-detection" %}
+ANNOTATIONS_DIR = RAW_DIR / "annotations"
+{% elif type.slug == "clustering" %}
+CLEAN_CSV = PROCESSED_DIR / "clean.csv"
+{% elif type.slug == "embedding-search" %}
+INDEX_FILE = PROCESSED_DIR / "index.npz"
+{% endif %}
+{% if type.is_trained %}
+
+# Models and reports
+MODELS_DIR = ROOT / "models"
+BEST_MODEL = MODELS_DIR / "{{ type.best_model }}"
+{% if type.slug == "language-model" %}
+TOKENIZER_JSON = MODELS_DIR / "tokenizer.json"
+{% endif %}
+REPORTS_DIR = ROOT / "reports"
+FIGURES_DIR = REPORTS_DIR / "figures"
+METRICS_JSON = REPORTS_DIR / "metrics.json"
+{% if type.slug == "image-generation" %}
+SAMPLES_DIR = REPORTS_DIR / "samples"
+{% elif type.slug == "llm-fine-tuning" %}
+RESULTS_CSV = REPORTS_DIR / "results.csv"
+FEW_SHOT_PROMPT = ROOT / "{{ package }}" / "prompts" / "few_shot_v1.md"
+{% endif %}
+{% else %}
+
+# Evals
+GOLDEN_SET = ROOT / "evals" / "golden_v1.jsonl"
+EVAL_RESULTS_DIR = ROOT / "evals" / "results"
+{% endif %}
+{% if type.slug == "llm-app" %}
+
+# Prompts and documents
+PROMPTS_DIR = ROOT / "{{ package }}" / "prompts"
+# moarch:paths
+{% endif %}
+{% if type.split_format %}
+
+# Changing these changes the test set, so they are not in {{ config_path }}.
+SPLIT_SEED = 42
+VAL_SIZE = 0.1
+TEST_SIZE = 0.1
+{% endif %}

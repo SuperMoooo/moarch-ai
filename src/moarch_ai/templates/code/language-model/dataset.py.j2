@@ -1,0 +1,20 @@
+"""A block of tokens, and the same block shifted by one as the target."""
+
+from torch import Tensor
+from torch.utils.data import Dataset
+
+
+class TokenBlocks(Dataset[tuple[Tensor, Tensor]]):
+    """Every block of [block_size] tokens in one text."""
+
+    def __init__(self, tokens: Tensor, block_size: int) -> None:
+        """Keep the tokens and the block size."""
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        """Return how many blocks fit in the text."""
+        raise NotImplementedError
+
+    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
+        """Return a block and the token that follows each of its tokens."""
+        raise NotImplementedError

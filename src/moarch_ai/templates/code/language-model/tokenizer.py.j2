@@ -1,0 +1,15 @@
+"""Text to token numbers, and back."""
+
+from pathlib import Path
+
+from tokenizers import Tokenizer
+
+
+def train_tokenizer(texts: list[str], vocabulary_size: int) -> Tokenizer:
+    """Learn the most useful word pieces (BPE) from the training text."""
+    raise NotImplementedError
+
+
+def load_tokenizer(path: Path) -> Tokenizer:
+    """Read the tokenizer `make train` saved."""
+    raise NotImplementedError

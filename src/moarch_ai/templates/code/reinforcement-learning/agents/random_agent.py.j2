@@ -1,0 +1,26 @@
+"""Random actions: the score every other agent has to beat."""
+
+from pathlib import Path
+
+from {{ package }}.agents.base_agent import BaseAgent
+from {{ package }}.envs.gridworld import GridWorld
+
+
+class RandomAgent(BaseAgent):
+    """Learns nothing."""
+
+    def __init__(self, env: GridWorld) -> None:
+        """Keep the environment, to know its actions."""
+        raise NotImplementedError
+
+    def learn(self, n_episodes: int) -> list[float]:
+        """Play without improving."""
+        raise NotImplementedError
+
+    def act(self, state: int) -> int:
+        """Return any action."""
+        raise NotImplementedError
+
+    def save(self, path: Path) -> None:
+        """Write nothing."""
+        raise NotImplementedError

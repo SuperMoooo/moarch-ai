@@ -1,0 +1,25 @@
+"""A small grid with a start, a goal and walls."""
+
+import gymnasium
+
+
+class GridWorld(gymnasium.Env[int, int]):
+    """States are cell numbers; actions are up, right, down and left."""
+
+    def __init__(self, max_steps: int) -> None:
+        """Set the observation space, the action space and the step limit."""
+        raise NotImplementedError
+
+    def reset(
+        self, *, seed: int | None = None, options: dict[str, object] | None = None
+    ) -> tuple[int, dict[str, object]]:
+        """Go back to the start and return its state."""
+        raise NotImplementedError
+
+    def step(self, action: int) -> tuple[int, float, bool, bool, dict[str, object]]:
+        """Move; return state, reward, goal reached, limit reached and extra info."""
+        raise NotImplementedError
+
+    def render(self) -> None:
+        """Print the grid and where the agent is."""
+        raise NotImplementedError

@@ -1,0 +1,15 @@
+"""Turn numbers and samples into figures for the README."""
+
+from pathlib import Path
+
+from torch import Tensor
+
+
+def save_loss_curve(losses: list[float], path: Path) -> None:
+    """Plot the training loss against the epochs."""
+    raise NotImplementedError
+
+
+def save_image_grid(images: Tensor, path: Path) -> None:
+    """Save a batch of images side by side."""
+    raise NotImplementedError

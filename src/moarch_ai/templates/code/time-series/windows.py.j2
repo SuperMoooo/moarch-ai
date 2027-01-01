@@ -1,0 +1,17 @@
+"""Cut a series into past windows and the values that followed them."""
+
+import numpy as np
+import pandas as pd
+from numpy.typing import NDArray
+
+
+def make_windows(
+    values: "pd.Series[float]", window_size: int, horizon: int
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return one row per window, and the [horizon] values after each."""
+    raise NotImplementedError
+
+
+def add_calendar_features(times: "pd.Series[pd.Timestamp]") -> pd.DataFrame:
+    """Return the weekday, month and holidays, which are known in advance."""
+    raise NotImplementedError

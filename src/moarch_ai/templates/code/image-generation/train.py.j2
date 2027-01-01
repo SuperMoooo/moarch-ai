@@ -1,0 +1,47 @@
+"""Train every model in configs/train.yaml and keep the best one."""
+
+import torch
+from torch import Tensor, nn
+from torch.utils.data import DataLoader
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def vae_loss(model: nn.Module, images: Tensor) -> Tensor:
+    """Return the reconstruction error plus the KL divergence."""
+    raise NotImplementedError
+
+
+def ddpm_loss(model: nn.Module, images: Tensor, betas: Tensor) -> Tensor:
+    """Return how far the predicted noise is from the noise that was added."""
+    raise NotImplementedError
+
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader[Tensor],
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> float:
+    """Train on every batch once and return the average loss."""
+    raise NotImplementedError
+
+
+def train_model(config: TrainConfig, model_config: ModelConfig) -> nn.Module:
+    """Train one model for all its epochs, saving an image grid as it learns."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config and fix the seed.
+    2. Train each model in `config.models`.
+    3. Compare their image grids: losses of different models do not compare.
+    4. Save the one you choose to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

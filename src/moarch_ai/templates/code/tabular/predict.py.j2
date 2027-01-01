@@ -1,0 +1,16 @@
+"""Predict one row."""
+
+{% set answer = "float" if options.target.value == "numbers" else "str" %}
+
+def predict_row(row: dict[str, float | str]) -> {{ answer }}:
+    """Return the {{ "number" if answer == "float" else "class" }} BEST_MODEL predicts for the row."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read a JSON file with one row from the command line and print the prediction."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,16 @@
+"""Play episodes and add up the rewards."""
+
+from {{ package }}.agents.base_agent import BaseAgent
+from {{ package }}.envs.gridworld import GridWorld
+
+
+def play_episode(env: GridWorld, agent: BaseAgent, seed: int) -> float:
+    """Play once, without learning, and return the total reward."""
+    raise NotImplementedError
+
+
+def average_reward(
+    env: GridWorld, agent: BaseAgent, n_episodes: int, seed: int
+) -> float:
+    """Return the average total reward over several episodes."""
+    raise NotImplementedError

@@ -1,0 +1,17 @@
+"""Answer one question."""
+
+from {{ package }}.schemas import Answer
+
+
+def answer_question(question: str) -> Answer:
+    """Load the prompt, ask the model and return its answer."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the question from the command line and print the answer."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

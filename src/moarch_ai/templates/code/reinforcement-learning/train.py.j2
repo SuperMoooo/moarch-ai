@@ -1,0 +1,26 @@
+"""Train every agent in configs/train.yaml and keep the best one."""
+
+from {{ package }}.agents.base_agent import BaseAgent
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def train_agent(
+    config: TrainConfig, model_config: ModelConfig
+) -> tuple[BaseAgent, list[float]]:
+    """Train one agent and return it with the reward of each episode."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the agents.
+
+    1. Load the config and fix the seed.
+    2. Score the random agent: the number to beat.
+    3. Train each model in `config.models`.
+    4. Save the one with the highest average reward to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

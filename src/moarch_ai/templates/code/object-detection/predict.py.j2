@@ -1,0 +1,27 @@
+"""Find the objects in one image."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class DetectedObject:
+    """One object found: its box as x1, y1, x2, y2 in pixels."""
+
+    label: str
+    score: float
+    box: tuple[float, float, float, float]
+
+
+def detect_objects(path: Path) -> list[DetectedObject]:
+    """Return what BEST_MODEL finds above `min_score`, best first."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the image path from the command line, print the objects, save the boxes."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

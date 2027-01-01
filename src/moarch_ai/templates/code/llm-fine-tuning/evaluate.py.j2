@@ -1,0 +1,17 @@
+"""Score the best adapter on the same test set as the prompt baseline."""
+
+from pathlib import Path
+
+
+def evaluate_adapter(adapter: Path) -> float:
+    """Answer every row of TEST_JSONL with the adapter and return the score."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Score BEST_MODEL, add a row to RESULTS_CSV and print the whole table."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

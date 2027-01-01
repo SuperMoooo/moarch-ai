@@ -1,0 +1,40 @@
+"""One image and its boxes."""
+
+from pathlib import Path
+
+from torch import Tensor
+from torch.utils.data import Dataset
+
+from {{ package }}.transforms import BoxTransform
+
+type Target = dict[str, Tensor]
+
+
+class DetectionDataset(Dataset[tuple[Tensor, Target]]):
+    """The annotated images listed in one CSV."""
+
+    def __init__(
+        self, csv_path: Path, classes: list[str], transform: BoxTransform
+    ) -> None:
+        """Read the CSV and keep the classes and the transform."""
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        """Return how many images there are."""
+        raise NotImplementedError
+
+    def __getitem__(self, index: int) -> tuple[Tensor, Target]:
+        """Return the image and its `boxes` and `labels`, as torchvision wants them."""
+        raise NotImplementedError
+
+
+def read_classes(csv_path: Path) -> list[str]:
+    """Return the class names in a fixed order; number 0 is the background."""
+    raise NotImplementedError
+
+
+def collate_images(
+    batch: list[tuple[Tensor, Target]],
+) -> tuple[list[Tensor], list[Target]]:
+    """Keep a batch as lists, since images differ in size and number of boxes."""
+    raise NotImplementedError

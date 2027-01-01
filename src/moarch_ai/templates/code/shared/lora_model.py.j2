@@ -1,0 +1,16 @@
+"""The LoRA settings of each model. All of them start from `base_model`."""
+
+from peft import LoraConfig
+
+from {{ package }}.train_config import ModelConfig
+
+
+{% for model in models %}
+{% include "inserts/model/builder.py.j2" %}
+
+
+{% endfor %}
+# moarch:builders
+def build_model(config: ModelConfig) -> LoraConfig:
+    """Call the builder that matches `config.name`; ValueError when none does."""
+    raise NotImplementedError

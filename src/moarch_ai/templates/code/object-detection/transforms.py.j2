@@ -1,0 +1,18 @@
+"""Apply the same change to an image and its boxes."""
+
+from collections.abc import Callable
+
+from PIL import Image
+from torch import Tensor
+
+type BoxTransform = Callable[[Image.Image, Tensor], tuple[Tensor, Tensor]]
+
+
+def build_train_transform() -> BoxTransform:
+    """Flip the image and its boxes alike, at random."""
+    raise NotImplementedError
+
+
+def build_eval_transform() -> BoxTransform:
+    """Turn the image into a tensor and leave the boxes as they are."""
+    raise NotImplementedError

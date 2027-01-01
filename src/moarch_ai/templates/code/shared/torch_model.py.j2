@@ -1,0 +1,43 @@
+{% set size = type.builder.arguments.split(", config")[0] %}
+"""Build, save and load the models."""
+
+from pathlib import Path
+
+import torch
+from torch import nn
+
+from {{ package }}.train_config import ModelConfig
+
+
+{% for model in models %}
+{% include "inserts/model/builder.py.j2" %}
+
+
+{% endfor %}
+# moarch:builders
+def build_model({{ type.builder.arguments }}) -> nn.Module:
+    """Call the builder that matches `config.name`; ValueError when none does."""
+    raise NotImplementedError
+
+
+{% if "n_classes" in type.builder.arguments %}
+def save_checkpoint(
+    path: Path, model: nn.Module, classes: list[str], config: ModelConfig
+) -> None:
+    """Save the weights with the class names and the config that built them."""
+    raise NotImplementedError
+
+
+def load_checkpoint(path: Path, device: torch.device) -> tuple[nn.Module, list[str]]:
+    """Rebuild the model in eval mode and return it with its class names."""
+    raise NotImplementedError
+{% else %}
+def save_checkpoint(path: Path, model: nn.Module, config: ModelConfig) -> None:
+    """Save the weights with the config that built them."""
+    raise NotImplementedError
+
+
+def load_checkpoint(path: Path, device: torch.device) -> nn.Module:
+    """Rebuild the model in eval mode."""
+    raise NotImplementedError
+{% endif %}

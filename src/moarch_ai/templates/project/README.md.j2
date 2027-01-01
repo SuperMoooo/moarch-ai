@@ -1,0 +1,65 @@
+# {{ project }}
+
+{{ type.summary }}. _Replace this line: what it does, from which data._
+
+## Start
+
+```sh
+make setup{{ "" }}
+{% for command in commands %}
+{{ "%-34s" | format(command.usage) }} # {{ command.purpose }}
+{% endfor %}
+{% if options.has("api") %}
+{{ "%-34s" | format("make serve") }} # Start the API, then open http://localhost:8000/docs
+{% endif %}
+{{ "%-34s" | format("make lint") }} # Format, lint and check types
+```
+
+Copy `.env.example` to `.env` when it lists a key. No `make`? Each command is one
+line in the `Makefile`.
+
+## Write it in this order
+
+Every function has its name, types and description; the body is yours. A file only
+uses files above it.
+
+| File | Its job |
+| --- | --- |
+| `{{ package }}/config.py` | Paths and constants (done) |
+{% for module in modules %}
+| `{{ module.path(package) }}` | {{ module.purpose }} |
+{% endfor %}
+
+## Settings
+
+`{{ config_path }}` lists two models to start with. `moarch-ai create model <name>`
+adds another.
+
+## Results
+
+{% if type.is_trained %}
+| Model | Validation | Test |
+| --- | ---: | ---: |
+{% for model in models %}
+| {{ model.name }} | | |
+{% endfor %}
+{% else %}
+| Date | Model | What changed | Score |
+| --- | --- | --- | ---: |
+| | | First version | |
+{% endif %}
+{% if options.has("docker") %}
+
+## Docker
+
+```sh
+docker build -t {{ project }} .
+docker run -p 8000:8000{% if type.is_trained %} -v ./models:/app/models{% elif options.has("rag") or type.slug == "embedding-search" %} -v ./data:/app/data{% endif %} {{ project }}
+```
+
+With keys in `.env`, add `--env-file .env` before the image name.
+{% endif %}
+
+## Limits
+
+- What it gets wrong, and which data it has never seen.

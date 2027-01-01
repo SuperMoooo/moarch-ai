@@ -1,0 +1,41 @@
+"""Final score on the test set. Run it once, when the model is chosen."""
+
+import torch
+from torch import Tensor, nn
+from torch.utils.data import DataLoader
+
+
+def predict_all(
+    model: nn.Module,
+    loader: DataLoader[tuple[Tensor, Tensor]],
+    device: torch.device,
+{% if type.slug == "segmentation" %}
+) -> tuple[Tensor, Tensor]:
+    """Return the true masks and the predicted ones, one per image."""
+{% else %}
+) -> tuple[list[int], list[int]]:
+    """Return the true labels and the predicted ones, in the same order."""
+{% endif %}
+    raise NotImplementedError
+
+
+def compute_metrics(
+{% if type.slug == "segmentation" %}
+    masks: Tensor, predictions: Tensor, classes: list[str]
+) -> dict[str, float]:
+    """Return the mean IoU, the mean Dice and the IoU of each class."""
+{% else %}
+    labels: list[int], predictions: list[int], classes: list[str]
+) -> dict[str, float]:
+    """Return the accuracy, the macro F1 and the F1 of each class."""
+{% endif %}
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Score BEST_MODEL on TEST_CSV, then write METRICS_JSON and the figures."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

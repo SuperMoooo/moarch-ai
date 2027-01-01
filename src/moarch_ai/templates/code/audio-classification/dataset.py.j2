@@ -1,0 +1,35 @@
+"""One spectrogram and its label."""
+
+from pathlib import Path
+
+from torch import Tensor
+from torch.utils.data import Dataset
+
+from {{ package }}.train_config import TrainConfig
+
+
+class AudioDataset(Dataset[tuple[Tensor, int]]):
+    """The recordings listed in one CSV."""
+
+    def __init__(
+        self,
+        csv_path: Path,
+        classes: list[str],
+        config: TrainConfig,
+        is_training: bool,
+    ) -> None:
+        """Read the CSV; only training data is changed at random."""
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        """Return how many recordings there are."""
+        raise NotImplementedError
+
+    def __getitem__(self, index: int) -> tuple[Tensor, int]:
+        """Return the spectrogram of a recording and its class number."""
+        raise NotImplementedError
+
+
+def read_classes(csv_path: Path) -> list[str]:
+    """Return the class names in a fixed order: position = class number."""
+    raise NotImplementedError

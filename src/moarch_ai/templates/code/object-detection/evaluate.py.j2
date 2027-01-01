@@ -1,0 +1,19 @@
+"""Final score on the test set. Run it once, when the model is chosen."""
+
+from {{ package }}.dataset import Target
+
+
+def compute_metrics(
+    targets: list[Target], predictions: list[Target], classes: list[str]
+) -> dict[str, float]:
+    """Return mAP, mAP at 50% overlap and the average precision of each class."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Score BEST_MODEL on TEST_CSV, then write METRICS_JSON and example images."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

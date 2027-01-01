@@ -1,0 +1,42 @@
+{% set api = type.api %}
+"""The project over HTTP. Start it with `make serve`, then open /docs."""
+
+from fastapi import FastAPI{% if api.request is none %}, UploadFile{% endif %}
+
+from pydantic import BaseModel
+
+app = FastAPI(title="{{ project }}")
+
+
+{% if api.request is not none %}
+class {{ api.function | capitalize }}Request(BaseModel):
+    """What the caller sends."""
+
+{% for name, type_name in api.request.items() %}
+    {{ name }}: {{ type_name }}
+{% endfor %}
+
+
+{% endif %}
+class {{ api.function | capitalize }}Response(BaseModel):
+    """What the caller gets back."""
+
+{% for name, type_name in api.response.items() %}
+    {{ name }}: {{ type_name }}
+{% endfor %}
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Say that the API is running."""
+    return {"status": "ok"}
+
+
+@app.post("{{ api.path }}")
+{% if api.request is none %}
+def {{ api.function }}(file: UploadFile) -> {{ api.function | capitalize }}Response:
+{% else %}
+def {{ api.function }}(request: {{ api.function | capitalize }}Request) -> {{ api.function | capitalize }}Response:
+{% endif %}
+    """{{ api.purpose }}."""
+    raise NotImplementedError

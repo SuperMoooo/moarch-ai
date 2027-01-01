@@ -1,0 +1,26 @@
+"""Call the model, run the tools it asks for, and repeat until it answers."""
+
+from {{ package }}.schemas import Answer
+from {{ package }}.tools import Tool
+
+
+def run_tool(tool: Tool, arguments: dict[str, object]) -> str:
+    """Run one tool; an error goes back to the model as text."""
+    raise NotImplementedError
+
+
+def run_agent(task: str) -> Answer:
+    """Work on the task for at most `max_steps` model calls.
+
+    A tool with `needs_confirmation` is never run before the user agrees.
+    """
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the task from the command line and print the answer."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,22 @@
+"""Turn numbers into figures for the README."""
+
+from pathlib import Path
+
+import pandas as pd
+
+
+def save_score_histogram(
+    scores: "pd.Series[float]",
+    is_anomaly: "pd.Series[bool]",
+    threshold: float,
+    path: Path,
+) -> None:
+    """Draw the scores of normal rows and anomalies, with the limit between them."""
+    raise NotImplementedError
+
+
+def save_precision_recall_curve(
+    scores: "pd.Series[float]", is_anomaly: "pd.Series[bool]", path: Path
+) -> None:
+    """Plot precision against recall for every possible limit."""
+    raise NotImplementedError

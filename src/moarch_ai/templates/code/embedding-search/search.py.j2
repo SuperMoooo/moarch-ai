@@ -1,0 +1,17 @@
+"""Find the texts closest to a question."""
+
+from {{ package }}.documents import Document
+
+
+def search(query: str, count: int) -> list[tuple[Document, float]]:
+    """Return the closest documents and their similarity, best first."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the question from the command line and print the closest texts."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+"""Turn numbers into figures for the README."""
+
+from pathlib import Path
+
+import pandas as pd
+
+
+def save_model_comparison(scores: dict[str, float], path: Path) -> None:
+    """Draw one bar per model with its validation error."""
+    raise NotImplementedError
+
+
+def save_forecast_plot(
+    actual: "pd.Series[float]", forecast: "pd.Series[float]", path: Path
+) -> None:
+    """Draw the forecast over what really happened."""
+    raise NotImplementedError

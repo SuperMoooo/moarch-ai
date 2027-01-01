@@ -1,0 +1,18 @@
+"""Turn a raw image into model input."""
+
+from collections.abc import Callable
+
+from PIL import Image
+from torch import Tensor
+
+type ImageTransform = Callable[[Image.Image], Tensor]
+
+
+def build_train_transform(image_size: int) -> ImageTransform:
+    """Resize, change at random (training only) and normalise."""
+    raise NotImplementedError
+
+
+def build_eval_transform(image_size: int) -> ImageTransform:
+    """Resize and normalise, with nothing random."""
+    raise NotImplementedError

@@ -1,0 +1,40 @@
+"""Build, save and load the models."""
+
+from pathlib import Path
+from typing import Protocol
+
+from scipy.sparse import csr_matrix
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+class Recommender(Protocol):
+    """What every model here can do."""
+
+    def fit(self, interactions: csr_matrix) -> None:
+        """Learn from a matrix with one row per user and one column per item."""
+
+    def recommend(self, user_index: int, count: int) -> list[int]:
+        """Return the columns of the best items the user has not seen."""
+        ...
+
+
+{% for model in models %}
+{% include "inserts/model/builder.py.j2" %}
+
+
+{% endfor %}
+# moarch:builders
+def build_model({{ type.builder.arguments }}) -> Recommender:
+    """Call the builder that matches `model.name`; ValueError when none does."""
+    raise NotImplementedError
+
+
+def save_model(model: Recommender, path: Path) -> None:
+    """Write a fitted model with joblib."""
+    raise NotImplementedError
+
+
+def load_model(path: Path) -> Recommender:
+    """Read a fitted model. Only load files you made: joblib can run code."""
+    raise NotImplementedError

@@ -1,0 +1,32 @@
+"""Score the app on every golden question, for every model in configs/app.yaml."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class GoldenCase:
+    """One question, what its answer must say, and the kind of question it is."""
+
+    question: str
+    expected: str
+    type: str
+
+
+def load_golden_set(path: Path) -> list[GoldenCase]:
+    """Read one case per line."""
+    raise NotImplementedError
+
+
+def grade_case(case: GoldenCase) -> float:
+    """Answer the question and score it with the grader for its type."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Grade every case, print the average and save a CSV to EVAL_RESULTS_DIR."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

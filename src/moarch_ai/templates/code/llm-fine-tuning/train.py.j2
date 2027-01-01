@@ -1,0 +1,33 @@
+"""Train a LoRA adapter for every model in configs/train.yaml."""
+
+from pathlib import Path
+
+from trl.trainer.sft_config import SFTConfig
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def build_training_arguments(
+    config: TrainConfig, model_config: ModelConfig, output_dir: Path
+) -> SFTConfig:
+    """Return the epochs, learning rate and batch size as SFTTrainer wants them."""
+    raise NotImplementedError
+
+
+def train_adapter(config: TrainConfig, model_config: ModelConfig) -> float:
+    """Train one adapter, save it in MODELS_DIR and return its validation loss."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the adapters.
+
+    1. Load the config and fix the seed.
+    2. Train each model in `config.models` with SFTTrainer.
+    3. Copy the one with the lowest validation loss to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

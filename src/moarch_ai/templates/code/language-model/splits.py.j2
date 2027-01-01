@@ -1,0 +1,20 @@
+"""Cut the raw text into train.txt, val.txt and test.txt."""
+
+
+def read_raw_text() -> str:
+    """Join every .txt file in RAW_DIR."""
+    raise NotImplementedError
+
+
+def make_splits(text: str) -> tuple[str, str, str]:
+    """Cut the text in three by position, so no passage is in two splits."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Write the three files to PROCESSED_DIR and print the length of each."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

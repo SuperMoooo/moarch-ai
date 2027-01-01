@@ -1,0 +1,18 @@
+"""Apply the same change to an image and its mask."""
+
+from collections.abc import Callable
+
+from PIL import Image
+from torch import Tensor
+
+type PairTransform = Callable[[Image.Image, Tensor], tuple[Tensor, Tensor]]
+
+
+def build_train_transform(image_size: int) -> PairTransform:
+    """Resize, flip and crop both alike, and normalise only the image."""
+    raise NotImplementedError
+
+
+def build_eval_transform(image_size: int) -> PairTransform:
+    """Resize both and normalise only the image, with nothing random."""
+    raise NotImplementedError

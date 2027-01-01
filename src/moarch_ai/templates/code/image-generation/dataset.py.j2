@@ -1,0 +1,26 @@
+"""One image, without a label."""
+
+from collections.abc import Callable
+from pathlib import Path
+
+from PIL import Image
+from torch import Tensor
+from torch.utils.data import Dataset
+
+
+class ImageFolder(Dataset[Tensor]):
+    """Every image in a folder."""
+
+    def __init__(
+        self, folder: Path, transform: Callable[[Image.Image], Tensor]
+    ) -> None:
+        """List the images and keep the transform."""
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        """Return how many images there are."""
+        raise NotImplementedError
+
+    def __getitem__(self, index: int) -> Tensor:
+        """Return the transformed image."""
+        raise NotImplementedError

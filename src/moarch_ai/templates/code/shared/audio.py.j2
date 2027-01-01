@@ -1,0 +1,18 @@
+"""Load recordings."""
+
+from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
+
+
+def load_audio(path: Path, sample_rate: int) -> NDArray[np.float32]:
+    """Return the recording in mono at [sample_rate], values from -1 to 1."""
+    raise NotImplementedError
+{% if type.slug == "audio-classification" %}
+
+
+def fit_length(wave: NDArray[np.float32], n_samples: int) -> NDArray[np.float32]:
+    """Cut the recording, or pad it with silence, to exactly [n_samples]."""
+    raise NotImplementedError
+{% endif %}

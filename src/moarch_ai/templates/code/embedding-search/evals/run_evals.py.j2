@@ -1,0 +1,20 @@
+"""Measure how often the right text is found, for every model in configs/app.yaml."""
+
+
+def recall_at_k(found_ids: list[str], expected_id: str, k: int) -> float:
+    """Return 1 when the expected text is in the first [k] found, otherwise 0."""
+    raise NotImplementedError
+
+
+def reciprocal_rank(found_ids: list[str], expected_id: str) -> float:
+    """Return 1 / the position of the expected text, or 0 when it is missing."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Score each model on GOLDEN_SET and save a CSV to EVAL_RESULTS_DIR."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

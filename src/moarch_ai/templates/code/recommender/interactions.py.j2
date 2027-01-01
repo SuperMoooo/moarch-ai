@@ -1,0 +1,20 @@
+"""Who liked what, as a matrix."""
+
+from dataclasses import dataclass
+
+import pandas as pd
+from scipy.sparse import csr_matrix
+
+
+@dataclass(frozen=True)
+class InteractionMatrix:
+    """One row per user and one column per item, with the IDs of both."""
+
+    matrix: csr_matrix
+    user_ids: list[str]
+    item_ids: list[str]
+
+
+def build_matrix(interactions: pd.DataFrame) -> InteractionMatrix:
+    """Count or weigh each user's interactions with each item."""
+    raise NotImplementedError

@@ -1,0 +1,11 @@
+"""The shape of a structured answer."""
+
+from pydantic import BaseModel, Field
+
+
+class Answer(BaseModel):
+    """What the app returns for one question."""
+
+    text: str
+    sources: list[str] = Field(default_factory=list)
+    needs_human: bool = False

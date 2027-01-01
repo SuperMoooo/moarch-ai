@@ -1,0 +1,21 @@
+"""Say what makes each cluster different."""
+
+import numpy as np
+import pandas as pd
+from numpy.typing import NDArray
+
+
+def describe_clusters(
+    rows: pd.DataFrame, clusters: NDArray[np.int64]
+) -> pd.DataFrame:
+    """Return one row per cluster: its size and its typical value in each column."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Describe the clusters of BEST_MODEL and write METRICS_JSON and the figures."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

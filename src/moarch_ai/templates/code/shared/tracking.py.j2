@@ -1,0 +1,16 @@
+"""Record each run in {{ "MLflow" if options.tracking.value == "mlflow" else "Weights & Biases" }}, so runs can be compared later."""
+
+
+def start_run(name: str, settings: dict[str, bool | int | float | str]) -> None:
+    """Open a run and record the settings it used."""
+    raise NotImplementedError
+
+
+def log_metrics(metrics: dict[str, float], step: int) -> None:
+    """Record the metrics of one {{ "epoch" if type.uses_torch and type.is_trained else "step" }}."""
+    raise NotImplementedError
+
+
+def finish_run() -> None:
+    """Close the run."""
+    raise NotImplementedError

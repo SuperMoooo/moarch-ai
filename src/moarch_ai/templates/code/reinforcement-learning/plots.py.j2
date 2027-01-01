@@ -1,0 +1,10 @@
+"""Turn numbers into figures for the README."""
+
+from pathlib import Path
+
+
+def save_reward_curves(
+    rewards: dict[str, list[float]], window: int, path: Path
+) -> None:
+    """Plot each agent's reward, averaged over [window] episodes."""
+    raise NotImplementedError

@@ -1,0 +1,5 @@
+.PHONY: agent
+# make agent INPUT="order 1042?"
+agent:
+	uv run python -m {{ package }}.agent "$(INPUT)"
+

@@ -1,0 +1,23 @@
+"""Build, save and load the agents."""
+
+from pathlib import Path
+
+from {{ package }}.agents.base_agent import BaseAgent
+from {{ package }}.envs.gridworld import GridWorld
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+{% for model in models %}
+{% include "inserts/model/builder.py.j2" %}
+
+
+{% endfor %}
+# moarch:builders
+def build_model({{ type.builder.arguments }}) -> BaseAgent:
+    """Call the builder that matches `model.name`; ValueError when none does."""
+    raise NotImplementedError
+
+
+def load_best_agent(path: Path, env: GridWorld) -> BaseAgent:
+    """Load the agent `make train` saved."""
+    raise NotImplementedError

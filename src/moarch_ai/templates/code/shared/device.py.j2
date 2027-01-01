@@ -1,0 +1,8 @@
+"""Where the model runs."""
+
+import torch
+
+
+def get_device() -> torch.device:
+    """Return the GPU when there is one, otherwise the CPU."""
+    raise NotImplementedError

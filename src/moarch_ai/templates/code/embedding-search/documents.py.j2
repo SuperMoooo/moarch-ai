@@ -1,0 +1,17 @@
+"""Read the texts to search in."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Document:
+    """One text and where it came from."""
+
+    id: str
+    text: str
+
+
+def load_documents(folder: Path) -> list[Document]:
+    """Read every text in the folder."""
+    raise NotImplementedError

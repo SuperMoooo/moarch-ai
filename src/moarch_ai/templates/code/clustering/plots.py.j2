@@ -1,0 +1,18 @@
+"""Turn numbers into figures for the README."""
+
+from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
+
+
+def save_clusters_plot(
+    features: NDArray[np.float64], clusters: NDArray[np.int64], path: Path
+) -> None:
+    """Flatten the rows to two dimensions with PCA and colour them by cluster."""
+    raise NotImplementedError
+
+
+def save_silhouette_by_count(scores: dict[int, float], path: Path) -> None:
+    """Plot the silhouette score against the number of clusters."""
+    raise NotImplementedError

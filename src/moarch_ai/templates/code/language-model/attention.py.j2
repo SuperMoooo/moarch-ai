@@ -1,0 +1,29 @@
+"""Masked self-attention: each token looks at the ones before it."""
+
+from torch import Tensor, nn
+
+
+class CausalSelfAttention(nn.Module):
+    """Several attention heads side by side."""
+
+    def __init__(self, embedding_size: int, n_heads: int, dropout: float) -> None:
+        """Create the query, key, value and output layers."""
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Mix each token with the ones before it, never with later ones."""
+        raise NotImplementedError
+
+
+class TransformerBlock(nn.Module):
+    """Attention, then a small network, each added to its input."""
+
+    def __init__(self, embedding_size: int, n_heads: int, dropout: float) -> None:
+        """Create the attention, the small network and the layer norms."""
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x: Tensor) -> Tensor:
+        """Run both parts, each with its residual connection."""
+        raise NotImplementedError

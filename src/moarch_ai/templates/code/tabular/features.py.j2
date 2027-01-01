@@ -1,0 +1,20 @@
+"""Turn the columns of the table into model input."""
+
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+
+NUMBER_COLUMNS: list[str] = []
+CATEGORY_COLUMNS: list[str] = []
+
+
+def add_features(rows: pd.DataFrame) -> pd.DataFrame:
+    """Add columns worked out from the others in the same row."""
+    raise NotImplementedError
+
+
+def build_preprocessor() -> ColumnTransformer:
+    """Fill gaps, scale the numbers and encode the categories.
+
+    It is fitted inside the model's pipeline, so it only learns from training rows.
+    """
+    raise NotImplementedError

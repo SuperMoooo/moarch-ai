@@ -1,0 +1,17 @@
+"""Turn an example into chat messages, as the base model was trained on."""
+
+from datasets import Dataset
+
+from {{ package }}.splits import Example
+
+type Message = dict[str, str]
+
+
+def to_messages(example: Example) -> list[Message]:
+    """Return the input as the user's message and the output as the answer."""
+    raise NotImplementedError
+
+
+def build_dataset(examples: list[Example]) -> Dataset:
+    """Return the `messages` column SFTTrainer reads."""
+    raise NotImplementedError

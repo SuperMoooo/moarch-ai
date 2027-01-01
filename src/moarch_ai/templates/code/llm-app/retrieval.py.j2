@@ -1,0 +1,13 @@
+"""Find the chunks that can answer a question."""
+
+from {{ package }}.ingest import Chunk
+
+
+def search_chunks(question: str, top_k: int) -> list[Chunk]:
+    """Return the [top_k] chunks closest in meaning to the question."""
+    raise NotImplementedError
+
+
+def format_context(chunks: list[Chunk]) -> str:
+    """Write the chunks and their sources as text for the prompt."""
+    raise NotImplementedError

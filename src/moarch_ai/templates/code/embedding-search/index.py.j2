@@ -1,0 +1,43 @@
+"""Save, load and query the vectors."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
+
+from {{ package }}.documents import Document
+
+
+@dataclass(frozen=True)
+class VectorIndex:
+    """The documents and one vector for each, in the same order."""
+
+    documents: list[Document]
+    vectors: NDArray[np.float32]
+
+
+def save_index(index: VectorIndex, path: Path) -> None:
+    """Write the texts and vectors to one file."""
+    raise NotImplementedError
+
+
+def load_index(path: Path) -> VectorIndex:
+    """Read the file `make index` wrote."""
+    raise NotImplementedError
+
+
+def find_closest(
+    index: VectorIndex, query: NDArray[np.float32], count: int
+) -> list[tuple[Document, float]]:
+    """Return the closest documents and their similarity, best first."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Embed every document in RAW_DIR and write INDEX_FILE."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

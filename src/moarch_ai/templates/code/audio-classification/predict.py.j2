@@ -1,0 +1,17 @@
+"""Predict the label of one recording."""
+
+from pathlib import Path
+
+
+def predict_recording(path: Path) -> tuple[str, float]:
+    """Return the label BEST_MODEL gives the recording and its probability."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the audio path from the command line and print the prediction."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

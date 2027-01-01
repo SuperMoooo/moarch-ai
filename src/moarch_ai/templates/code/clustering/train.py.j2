@@ -1,0 +1,35 @@
+"""Fit every model in configs/train.yaml and keep the best one."""
+
+import numpy as np
+import pandas as pd
+from numpy.typing import NDArray
+from sklearn.pipeline import Pipeline
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def fit_model(
+    config: TrainConfig, model_config: ModelConfig, rows: pd.DataFrame
+) -> tuple[Pipeline, NDArray[np.int64]]:
+    """Build one model, fit it and return it with the cluster of each row."""
+    raise NotImplementedError
+
+
+def silhouette(features: NDArray[np.float64], clusters: NDArray[np.int64]) -> float:
+    """Return how well separated the clusters are, from -1 to 1."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config and CLEAN_CSV.
+    2. Fit each model in `config.models`.
+    3. Print the silhouette score and the cluster sizes of each.
+    4. Save the best one to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,18 @@
+"""Turn one answer into a score from 0 to 1."""
+
+from {{ package }}.schemas import Answer
+
+
+def contains_fact(answer: Answer, expected: str) -> float:
+    """Return 1 when the answer states the expected fact, otherwise 0."""
+    raise NotImplementedError
+
+
+def refuses(answer: Answer) -> float:
+    """Return 1 when the answer says it cannot help, for out-of-scope questions."""
+    raise NotImplementedError
+
+
+def judge_with_llm(question: str, answer: Answer, expected: str) -> float:
+    """Ask a model to grade the answer against the expected one."""
+    raise NotImplementedError

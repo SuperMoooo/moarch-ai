@@ -1,0 +1,52 @@
+"""Train every model in configs/train.yaml and keep the best one."""
+
+import torch
+from torch import Tensor, nn
+from torch.utils.data import DataLoader
+
+from {{ package }}.dataset import Target
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+type BoxLoader = DataLoader[tuple[Tensor, Target]]
+
+
+def build_loaders(
+    config: TrainConfig, model_config: ModelConfig
+) -> tuple[BoxLoader, BoxLoader]:
+    """Return the training batches (shuffled) and the validation batches."""
+    raise NotImplementedError
+
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: BoxLoader,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> float:
+    """Train on every batch once and return the average of the summed losses."""
+    raise NotImplementedError
+
+
+def validate(model: nn.Module, loader: BoxLoader, device: torch.device) -> float:
+    """Return the mean average precision (mAP), without training."""
+    raise NotImplementedError
+
+
+def train_model(config: TrainConfig, model_config: ModelConfig) -> float:
+    """Train one model for all its epochs and return its best validation mAP."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config and fix the seed.
+    2. Train each model in `config.models`.
+    3. Save the one with the highest validation mAP to BEST_MODEL.
+    4. Save the training curves to FIGURES_DIR.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

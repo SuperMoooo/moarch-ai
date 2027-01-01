@@ -1,0 +1,11 @@
+"""Compare what was written down with what was said."""
+
+
+def normalise_transcript(text: str) -> str:
+    """Drop case and punctuation, which should not count as mistakes."""
+    raise NotImplementedError
+
+
+def word_error_rate(transcripts: list[str], expected: list[str]) -> float:
+    """Return the share of words that are wrong, missing or extra."""
+    raise NotImplementedError

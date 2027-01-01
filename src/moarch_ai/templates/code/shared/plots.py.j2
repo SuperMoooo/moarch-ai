@@ -1,0 +1,34 @@
+"""Turn numbers into figures for the README."""
+
+from pathlib import Path
+{% if type.slug in ["segmentation", "object-detection"] %}
+
+from PIL import Image
+{% endif %}
+{% if type.slug == "segmentation" %}
+from torch import Tensor
+{% endif %}
+
+
+def save_training_curves(history: dict[str, list[float]], path: Path) -> None:
+    """Plot each loss and score in [history] against the epochs."""
+    raise NotImplementedError
+
+
+{% if type.slug == "segmentation" %}
+def save_mask_overlay(image: Image.Image, mask: Tensor, path: Path) -> None:
+    """Draw the mask in colour over its image."""
+    raise NotImplementedError
+{% elif type.slug == "object-detection" %}
+def save_boxes(
+    image: Image.Image, boxes: list[list[float]], labels: list[str], path: Path
+) -> None:
+    """Draw each box and its label on the image."""
+    raise NotImplementedError
+{% else %}
+def save_confusion_matrix(
+    labels: list[int], predictions: list[int], classes: list[str], path: Path
+) -> None:
+    """Plot how often each true class got each predicted class."""
+    raise NotImplementedError
+{% endif %}

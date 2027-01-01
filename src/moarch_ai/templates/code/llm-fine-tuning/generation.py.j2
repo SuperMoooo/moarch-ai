@@ -1,0 +1,24 @@
+"""Load a model and answer with it, the same way for every option."""
+
+from pathlib import Path
+
+from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
+from {{ package }}.chat_format import Message
+
+
+def load_model(
+    base_model: str, adapter: Path | None
+) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
+    """Load the base model, with a LoRA adapter on top when one is given."""
+    raise NotImplementedError
+
+
+def answer_messages(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    messages: list[Message],
+    max_new_tokens: int,
+) -> str:
+    """Return the model's answer, always the most likely one."""
+    raise NotImplementedError

@@ -1,0 +1,32 @@
+"""One recording and its transcript."""
+
+from pathlib import Path
+
+from torch import Tensor
+from torch.utils.data import Dataset
+from transformers import WhisperProcessor
+
+
+class SpeechDataset(Dataset[tuple[Tensor, list[int]]]):
+    """The recordings and transcripts listed in one CSV."""
+
+    def __init__(
+        self, csv_path: Path, processor: WhisperProcessor, sample_rate: int
+    ) -> None:
+        """Read the CSV and keep the processor."""
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        """Return how many recordings there are."""
+        raise NotImplementedError
+
+    def __getitem__(self, index: int) -> tuple[Tensor, list[int]]:
+        """Return the sound features and the transcript as token numbers."""
+        raise NotImplementedError
+
+
+def collate_speech(
+    batch: list[tuple[Tensor, list[int]]],
+) -> dict[str, Tensor]:
+    """Pad the transcripts to one length; the loss ignores the padding."""
+    raise NotImplementedError

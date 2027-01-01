@@ -1,0 +1,15 @@
+"""Turn a sound wave into a picture of its frequencies over time."""
+
+import numpy as np
+from numpy.typing import NDArray
+from torch import Tensor
+
+
+def log_mel_spectrogram(wave: NDArray[np.float32], sample_rate: int) -> Tensor:
+    """Return loudness per pitch band and moment, as a 1 x bands x time tensor."""
+    raise NotImplementedError
+
+
+def mask_at_random(spectrogram: Tensor) -> Tensor:
+    """Hide a few bands and moments (training only), so the model generalises."""
+    raise NotImplementedError

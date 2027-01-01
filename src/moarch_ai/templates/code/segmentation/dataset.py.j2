@@ -1,0 +1,24 @@
+"""One image and its mask."""
+
+from pathlib import Path
+
+from torch import Tensor
+from torch.utils.data import Dataset
+
+from {{ package }}.transforms import PairTransform
+
+
+class SegmentationDataset(Dataset[tuple[Tensor, Tensor]]):
+    """The image and mask pairs listed in one CSV."""
+
+    def __init__(self, csv_path: Path, transform: PairTransform) -> None:
+        """Read the CSV and keep the transform."""
+        raise NotImplementedError
+
+    def __len__(self) -> int:
+        """Return how many pairs there are."""
+        raise NotImplementedError
+
+    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
+        """Return the transformed image and its mask of class numbers."""
+        raise NotImplementedError

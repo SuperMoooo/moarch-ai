@@ -1,0 +1,11 @@
+"""How good a list of suggestions is."""
+
+
+def recall_at_k(suggested: list[str], liked: set[str], k: int) -> float:
+    """Return the share of liked items that are in the first [k] suggestions."""
+    raise NotImplementedError
+
+
+def ndcg_at_k(suggested: list[str], liked: set[str], k: int) -> float:
+    """Like recall, but a liked item counts more the higher it is in the list."""
+    raise NotImplementedError

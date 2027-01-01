@@ -1,0 +1,59 @@
+{% set is_chroma = options.vector_store.value == "chroma" %}
+"""Turn documents into chunks, vectors and a searchable store."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+{% if is_chroma %}
+from chromadb.api.models.Collection import Collection
+{% else %}
+from qdrant_client import QdrantClient
+{% endif %}
+
+
+@dataclass(frozen=True)
+class Chunk:
+    """A piece of a document, small enough to put in a prompt."""
+
+    text: str
+    source: str
+
+
+def load_documents(folder: Path) -> dict[str, str]:
+    """Return the text of every document in the folder, by file name."""
+    raise NotImplementedError
+
+
+def split_into_chunks(
+    text: str, source: str, chunk_size: int, chunk_overlap: int
+) -> list[Chunk]:
+    """Cut a text into pieces of about [chunk_size] words that overlap a little."""
+    raise NotImplementedError
+
+
+{% if is_chroma %}
+def open_store() -> Collection:
+    """Open the Chroma collection in VECTOR_STORE_DIR, creating it when missing."""
+    raise NotImplementedError
+
+
+def store_chunks(store: Collection, chunks: list[Chunk]) -> None:
+{% else %}
+def open_store() -> QdrantClient:
+    """Open the Qdrant store in VECTOR_STORE_DIR, creating it when missing."""
+    raise NotImplementedError
+
+
+def store_chunks(store: QdrantClient, chunks: list[Chunk]) -> None:
+{% endif %}
+    """Embed the chunks and save them with their sources."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Load, cut, embed and store every document in DOCS_DIR."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

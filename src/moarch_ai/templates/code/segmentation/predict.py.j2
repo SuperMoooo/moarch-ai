@@ -1,0 +1,19 @@
+"""Predict the mask of one image."""
+
+from pathlib import Path
+
+from torch import Tensor
+
+
+def predict_mask(path: Path) -> Tensor:
+    """Return the class number BEST_MODEL gives each pixel, at the image's size."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the image path from the command line and save its mask overlay."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

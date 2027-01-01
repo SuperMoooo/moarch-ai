@@ -1,0 +1,20 @@
+"""What every agent can do, so training and evaluation treat them alike."""
+
+from abc import ABC, abstractmethod
+from pathlib import Path
+
+
+class BaseAgent(ABC):
+    """Chooses actions, and learns which ones pay off."""
+
+    @abstractmethod
+    def learn(self, n_episodes: int) -> list[float]:
+        """Play and improve, and return the total reward of each episode."""
+
+    @abstractmethod
+    def act(self, state: int) -> int:
+        """Return the best action known for a state."""
+
+    @abstractmethod
+    def save(self, path: Path) -> None:
+        """Write what was learned to a folder."""

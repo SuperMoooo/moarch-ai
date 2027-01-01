@@ -1,0 +1,16 @@
+"""Turn a raw image into model input, and back."""
+
+from collections.abc import Callable
+
+from PIL import Image
+from torch import Tensor
+
+
+def build_train_transform(image_size: int) -> Callable[[Image.Image], Tensor]:
+    """Resize, crop and scale the pixels to the range -1 to 1."""
+    raise NotImplementedError
+
+
+def tensor_to_image(pixels: Tensor) -> Image.Image:
+    """Undo the scaling, so the result can be saved."""
+    raise NotImplementedError

@@ -1,0 +1,24 @@
+"""Continue a text."""
+
+from torch import Tensor, nn
+
+
+def sample_tokens(
+    model: nn.Module, tokens: Tensor, max_new_tokens: int, temperature: float
+) -> Tensor:
+    """Add one token at a time, drawn from the model's probabilities."""
+    raise NotImplementedError
+
+
+def generate_text(prompt: str, max_new_tokens: int) -> str:
+    """Return [prompt] as BEST_MODEL continues it."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read the prompt from the command line and print the continued text."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

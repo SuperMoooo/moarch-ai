@@ -1,0 +1,34 @@
+"""Q-learning: a table with the value of each action in each state."""
+
+from pathlib import Path
+
+from {{ package }}.agents.base_agent import BaseAgent
+from {{ package }}.envs.gridworld import GridWorld
+
+
+class QLearningAgent(BaseAgent):
+    """Explores at random at first, then follows the table more and more."""
+
+    def __init__(
+        self, env: GridWorld, learning_rate: float, discount: float, min_epsilon: float
+    ) -> None:
+        """Start with a table of zeros."""
+        raise NotImplementedError
+
+    def learn(self, n_episodes: int) -> list[float]:
+        """Play, calling `update` after each step and exploring less over time."""
+        raise NotImplementedError
+
+    def update(
+        self, state: int, action: int, reward: float, next_state: int, is_done: bool
+    ) -> None:
+        """Move one value towards the reward plus the best value that follows."""
+        raise NotImplementedError
+
+    def act(self, state: int) -> int:
+        """Return the action with the highest value."""
+        raise NotImplementedError
+
+    def save(self, path: Path) -> None:
+        """Write the table as a NumPy file."""
+        raise NotImplementedError

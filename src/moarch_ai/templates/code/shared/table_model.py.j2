@@ -1,0 +1,32 @@
+"""Build, save and load the models."""
+
+from pathlib import Path
+
+{% if type.builder.returns == "Pipeline" %}
+from sklearn.pipeline import Pipeline
+{% else %}
+from sklearn.base import BaseEstimator
+{% endif %}
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+{% for model in models %}
+{% include "inserts/model/builder.py.j2" %}
+
+
+{% endfor %}
+# moarch:builders
+def build_model({{ type.builder.arguments }}) -> {{ type.builder.returns }}:
+    """Call the builder that matches `model.name`; ValueError when none does."""
+    raise NotImplementedError
+
+
+def save_model(model: {{ type.builder.returns }}, path: Path) -> None:
+    """Write a fitted model with joblib."""
+    raise NotImplementedError
+
+
+def load_model(path: Path) -> {{ type.builder.returns }}:
+    """Read a fitted model. Only load files you made: joblib can run code."""
+    raise NotImplementedError

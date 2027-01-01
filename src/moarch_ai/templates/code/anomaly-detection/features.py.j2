@@ -1,0 +1,11 @@
+"""Turn the columns of the table into model input."""
+
+from sklearn.compose import ColumnTransformer
+
+NUMBER_COLUMNS: list[str] = []
+CATEGORY_COLUMNS: list[str] = []
+
+
+def build_preprocessor() -> ColumnTransformer:
+    """Fill gaps, scale the numbers and encode the categories."""
+    raise NotImplementedError

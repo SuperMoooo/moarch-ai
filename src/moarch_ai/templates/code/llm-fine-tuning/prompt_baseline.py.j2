@@ -1,0 +1,17 @@
+"""Score the base model with a few-shot prompt: the number to beat."""
+
+from {{ package }}.chat_format import Message
+
+
+def build_few_shot_messages(text: str) -> list[Message]:
+    """Return FEW_SHOT_PROMPT as the system message and [text] as the user's."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Answer TEST_JSONL with the prompt, score it and add a row to RESULTS_CSV."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

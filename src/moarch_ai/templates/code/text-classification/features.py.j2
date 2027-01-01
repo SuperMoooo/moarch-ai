@@ -1,0 +1,15 @@
+"""Turn text into numbers."""
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+from {{ package }}.train_config import TrainConfig
+
+
+def clean_text(text: str) -> str:
+    """Normalise spaces and case, the same way for training and prediction."""
+    raise NotImplementedError
+
+
+def build_vectorizer(config: TrainConfig) -> TfidfVectorizer:
+    """Weigh each word, or run of words, by how rare it is (TF-IDF)."""
+    raise NotImplementedError

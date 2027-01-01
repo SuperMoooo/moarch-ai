@@ -1,0 +1,10 @@
+# The settings you change between runs. {{ package }}/{{ config_module }}.py gives them types.
+{{ settings_yaml -}}
+{% if not type.is_trained %}
+# moarch:settings
+{% endif %}
+
+# Add a model by copying one item, or run: moarch-ai create model <name>
+models:
+{{ models_yaml -}}
+# moarch:models

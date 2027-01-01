@@ -1,0 +1,24 @@
+"""Turn the raw examples into train.jsonl, val.jsonl and test.jsonl."""
+
+type Example = dict[str, str]
+
+
+def read_examples() -> list[Example]:
+    """Read RAW_DIR as `input` and `output` pairs, without near-duplicates."""
+    raise NotImplementedError
+
+
+def make_splits(
+    examples: list[Example],
+) -> tuple[list[Example], list[Example], list[Example]]:
+    """Shuffle with SPLIT_SEED and cut in three; no test input is in train."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Write the three files to PROCESSED_DIR and print how many rows each has."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

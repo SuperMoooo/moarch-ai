@@ -1,0 +1,36 @@
+{% set docs = {
+    "image-classification": ("One row per image in RAW_DIR/<label>/: `path` and `label`.", "Keep the label mix, and one object's photos in one split.", "raw images"),
+    "segmentation": ("One row per image that has a mask: `image_path` and `mask_path`.", "Keep images of the same scene in one split.", "raw images and masks"),
+    "object-detection": ("One row per annotated image: `image_path` and `annotation_path`.", "Keep images of the same scene in one split.", "annotated images"),
+    "text-classification": ("One row per text in RAW_DIR, no duplicates: `text` and `label`.", "Keep the same label mix in each split.", "raw texts"),
+    "audio-classification": ("One row per recording in RAW_DIR/<label>/: `path` and `label`.", "Keep the label mix, and one speaker or device in one split.", "recordings"),
+    "speech-to-text": ("One row per recording: `path`, `transcript` and `speaker`.", "Keep every speaker in one split.", "recordings and transcripts"),
+    "tabular": ("The raw table, cleaned, without duplicate rows.", "Keep one customer's or object's rows in one split.", "raw table"),
+    "time-series": ("The raw series, sorted by time, without gaps.", "Train on the past, validate on what follows, test on the latest.", "raw series"),
+    "anomaly-detection": ("The raw table, cleaned, without duplicate rows.", "Put only normal rows in train, and every anomaly in val and test.", "raw table"),
+    "recommender": ("One row per interaction: `user_id`, `item_id` and `time`.", "Hold out each user's latest interactions for val and test.", "raw interactions"),
+}[type.slug] %}
+"""Turn the {{ docs[2] }} into train.csv, val.csv and test.csv."""
+
+import pandas as pd
+
+
+def list_examples() -> pd.DataFrame:
+    """{{ docs[0] }}"""
+    raise NotImplementedError
+
+
+def make_splits(
+    examples: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """{{ docs[1] }}"""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Write the three files to PROCESSED_DIR and print how many rows each has."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

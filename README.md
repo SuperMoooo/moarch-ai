@@ -1,0 +1,131 @@
+# moarch-ai
+
+Scaffold an AI project whose structure fits the problem: images, text, audio, tables, LLM apps,
+RAG, agents or reinforcement learning.
+
+You get the folders, configs, paths and tooling, and **every function already named, typed and
+described, with an empty body**. You write the code.
+
+```sh
+uv tool install moarch-ai
+moarch-ai init leaf-doctor
+```
+
+`init` asks what you are building. To skip the questions:
+
+```sh
+moarch-ai init leaf-doctor --type image-classification --all --torch cuda
+moarch-ai init shop-pilot --type llm-app --all --rag --agent --provider ollama
+```
+
+Needs [uv](https://docs.astral.sh/uv/getting-started/installation/). Generated projects use
+Python 3.13.
+
+## What a function looks like
+
+```python
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader[tuple[Tensor, Tensor]],
+    loss_fn: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> float:
+    """Train on every batch once and return the average loss."""
+    raise NotImplementedError
+```
+
+Already written for you: paths (`config.py`), two models in the YAML config with matching typed
+classes, `Makefile`, `pyproject.toml`, CI, `.gitignore` and a README that lists the files in the
+order to write them.
+
+## Project types
+
+| Area | Type | What it does |
+| --- | --- | --- |
+| Images | `image-classification` | One label for a whole image |
+| | `segmentation` | A class for every pixel |
+| | `object-detection` | A box around each object |
+| | `image-generation` | New images, with a VAE or diffusion |
+| Text | `text-classification` | One label for a text |
+| | `language-model` | A small GPT from scratch |
+| | `llm-fine-tuning` | LoRA on an open LLM, compared with prompting |
+| Audio | `audio-classification` | One label for a recording |
+| | `speech-to-text` | Whisper fine-tuned on your recordings |
+| Tables | `tabular` | A class or a number from a row |
+| | `time-series` | The next values of a series |
+| | `clustering` | Groups of similar rows, without labels |
+| | `anomaly-detection` | Rows unlike the others |
+| | `recommender` | Items for each user |
+| Apps | `llm-app` | Chat or extraction, with optional RAG and agent |
+| | `embedding-search` | Search by meaning |
+| Other | `reinforcement-learning` | An agent that learns from rewards |
+
+## A generated project
+
+```txt
+leaf-doctor/
+├── README.md  Makefile  pyproject.toml  AGENTS.md
+├── configs/train.yaml        # two models to start with
+├── data/raw/  data/processed/
+├── notebooks/  models/  reports/figures/
+└── leafdoctor/
+    ├── config.py             # paths (done)
+    ├── train_config.py       # train.yaml as typed classes
+    ├── transforms.py         # changes with the type: features.py, windows.py, audio.py...
+    ├── splits.py  dataset.py  model.py  plots.py
+    └── train.py  evaluate.py  predict.py
+```
+
+```yaml
+# configs/train.yaml
+seed: 42
+image_size: 224
+num_workers: 0
+
+models:
+  - name: resnet18
+    pretrained: true
+    freeze: true
+    lr: 0.001
+    epochs: 5
+    batch_size: 64
+  - name: convnext_tiny
+    pretrained: true
+    freeze: true
+    lr: 0.0005
+    epochs: 5
+    batch_size: 32
+```
+
+## Commands
+
+`moarch-ai -h` lists them, and `-h` after any command shows its options.
+
+| Command | What it does |
+| --- | --- |
+| `init [name]` | Create a project. Useful flags: `--type`, `--all`, `--dry-run`, `--no-install` |
+| `types` | List the project types |
+| `create model <name>` | Add a model to the YAML, and its empty builder to `model.py` |
+| `create rag`, `create agent` | Add them to an `llm-app` |
+| `create api`, `create docker` | Add a FastAPI endpoint, and an image that serves it |
+| `create tracking` | Add MLflow, or Weights & Biases with `--tool wandb` |
+| `create notebook` | Add a starter notebook |
+| `update [file\|group]` | Refresh generated files you have not edited. Your code is never replaced |
+| `doctor [--fix]` | Check files, YAML, `.env`, packages and `uv.lock` |
+| `release bump <part>` | Raise the project's version |
+
+## LLM providers
+
+| `--provider` | Runs |
+| --- | --- |
+| `claude`, `openai`, `gemini` | On their servers, with an API key |
+| `ollama` | On your computer, with [Ollama](https://ollama.com) |
+| `huggingface` | On your computer, inside Python |
+| `openai-compatible` | Any server with that API: vLLM, LM Studio, OpenRouter |
+
+RAG makes its embeddings on your computer with `sentence-transformers`, whatever the provider.
+
+## License
+
+MIT

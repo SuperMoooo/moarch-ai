@@ -1,0 +1,21 @@
+{% set docs = {"time-series": ("the mean absolute error and how it compares with seasonal_naive", "the forecast plot"), "anomaly-detection": ("the precision, recall and false alarm rate", "the score plot")}.get(type.slug, ("the mean absolute error, the RMSE and R²", "the plots") if options.target.value == "numbers" else ("the accuracy, the macro F1 and the F1 of each class", "the plots")) %}
+{% set values = "pd.Series[float]" if type.slug == "time-series" or options.target.value == "numbers" else ("pd.Series[bool]" if type.slug == "anomaly-detection" else "pd.Series[str]") %}
+"""Final score on the test set. Run it once, when the model is chosen."""
+
+import pandas as pd
+
+
+def compute_metrics(
+    actual: "{{ values }}", predicted: "{{ values }}"
+) -> dict[str, float]:
+    """Return {{ docs[0] }}."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Score BEST_MODEL on TEST_CSV, then write METRICS_JSON and {{ docs[1] }}."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

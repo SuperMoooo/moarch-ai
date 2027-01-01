@@ -1,0 +1,24 @@
+"""Turn text into vectors: texts that mean the same end up close together."""
+
+import numpy as np
+from numpy.typing import NDArray
+from sentence_transformers import SentenceTransformer
+
+from {{ package }}.app_config import ModelConfig
+
+
+def load_model(config: ModelConfig) -> SentenceTransformer:
+    """Load the embedding model on the best device."""
+    raise NotImplementedError
+
+
+def embed_documents(
+    model: SentenceTransformer, texts: list[str], batch_size: int
+) -> NDArray[np.float32]:
+    """Return one vector of length 1 per text."""
+    raise NotImplementedError
+
+
+def embed_query(model: SentenceTransformer, query: str) -> NDArray[np.float32]:
+    """Return the vector of a question, with the prefix the model expects."""
+    raise NotImplementedError

@@ -1,0 +1,35 @@
+"""The settings in {{ config_path }}, typed. Each key there is a field here."""
+
+from dataclasses import dataclass
+{% if "dict[str, ParamValue]" in model_setting_types.values() %}
+
+type ParamValue = bool | int | float | str
+{% endif %}
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    """One item of the `models:` list."""
+
+    name: str
+{% for name, type_name in model_setting_types.items() %}
+    {{ name }}: {{ type_name }}
+{% endfor %}
+
+
+@dataclass(frozen=True)
+class {{ config_class }}:
+    """Every setting in {{ config_path }}."""
+
+{% for name, type_name in setting_types.items() %}
+    {{ name }}: {{ type_name }}
+{% endfor %}
+{% if not type.is_trained %}
+    # moarch:settings
+{% endif %}
+    models: list[ModelConfig]
+
+
+def load_{{ config_module }}() -> {{ config_class }}:
+    """Read {{ config_module | upper }} and return it as {{ config_class }}."""
+    raise NotImplementedError

@@ -1,0 +1,13 @@
+"""How much noise each diffusion step adds. Only `ddpm` uses it."""
+
+from torch import Tensor
+
+
+def make_betas(n_steps: int) -> Tensor:
+    """Return how much noise each step adds, from little to much."""
+    raise NotImplementedError
+
+
+def add_noise(images: Tensor, noise: Tensor, steps: Tensor, betas: Tensor) -> Tensor:
+    """Jump straight to the noisy version of each image at its step."""
+    raise NotImplementedError

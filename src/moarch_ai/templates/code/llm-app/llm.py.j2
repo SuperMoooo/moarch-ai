@@ -1,0 +1,35 @@
+"""The only file that calls the model, so changing provider changes one file."""
+
+{{ provider.client_import }}
+from pydantic import BaseModel
+
+from {{ package }}.app_config import ModelConfig
+
+
+{% if provider.slug == "huggingface" %}
+def create_client(model: ModelConfig) -> {{ provider.client_type }}:
+    """Download the model, once, and load it on the best device."""
+    raise NotImplementedError
+{% else %}
+def create_client() -> {{ provider.client_type }}:
+    """Return a client set up with {{ provider.environment | map(attribute=0) | join(" and ") }} from .env."""
+    raise NotImplementedError
+{% endif %}
+
+
+def ask(
+    client: {{ provider.client_type }}, model: ModelConfig, system: str, user: str
+) -> str:
+    """Send one message and return the model's text."""
+    raise NotImplementedError
+
+
+def ask_structured[AnswerT: BaseModel](
+    client: {{ provider.client_type }},
+    model: ModelConfig,
+    system: str,
+    user: str,
+    schema: type[AnswerT],
+) -> AnswerT:
+    """Send one message and return the answer in the shape of [schema]."""
+    raise NotImplementedError

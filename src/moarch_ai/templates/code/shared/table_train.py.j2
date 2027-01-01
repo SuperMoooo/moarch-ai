@@ -1,0 +1,40 @@
+{% set metric = {"time-series": "mean absolute error", "anomaly-detection": "average precision"}.get(type.slug, "mean absolute error" if options.target.value == "numbers" else "F1") %}
+"""Fit every model in configs/train.yaml and keep the best one."""
+
+import pandas as pd
+{% if type.builder.returns == "Pipeline" %}
+from sklearn.pipeline import Pipeline
+{% else %}
+from sklearn.base import BaseEstimator
+{% endif %}
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def fit_model(
+    config: TrainConfig, model_config: ModelConfig, train: pd.DataFrame
+) -> {{ type.builder.returns }}:
+    """Build one model and fit it on the training rows."""
+    raise NotImplementedError
+
+
+def validate(
+    config: TrainConfig, model: {{ type.builder.returns }}, validation: pd.DataFrame
+) -> float:
+    """Return the {{ metric }} on the validation rows."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config, TRAIN_CSV and VAL_CSV.
+    2. Fit and validate each model in `config.models`.
+    3. Print the scores side by side.
+    4. Save the one with the best {{ metric }} to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

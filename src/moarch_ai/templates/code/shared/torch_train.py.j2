@@ -1,0 +1,55 @@
+"""Train every model in configs/train.yaml and keep the best one."""
+
+import torch
+from torch import Tensor, nn
+from torch.utils.data import DataLoader
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def build_loaders(
+    config: TrainConfig, model_config: ModelConfig
+) -> tuple[DataLoader[tuple[Tensor, Tensor]], DataLoader[tuple[Tensor, Tensor]]]:
+    """Return the training batches (shuffled) and the validation batches."""
+    raise NotImplementedError
+
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader[tuple[Tensor, Tensor]],
+    loss_fn: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> float:
+    """Train on every batch once and return the average loss."""
+    raise NotImplementedError
+
+
+def validate(
+    model: nn.Module,
+    loader: DataLoader[tuple[Tensor, Tensor]],
+    loss_fn: nn.Module,
+    device: torch.device,
+) -> tuple[float, float]:
+    """Return the average loss and {{ "the mean IoU" if type.slug == "segmentation" else "the accuracy" }}, without training."""
+    raise NotImplementedError
+
+
+def train_model(config: TrainConfig, model_config: ModelConfig) -> float:
+    """Train one model for all its epochs and return its best validation loss."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config and fix the seed.
+    2. Train each model in `config.models`.
+    3. Save the one with the lowest validation loss to BEST_MODEL.
+    4. Save the training curves to FIGURES_DIR.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

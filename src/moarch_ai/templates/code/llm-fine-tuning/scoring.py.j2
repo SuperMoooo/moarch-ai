@@ -1,0 +1,11 @@
+"""Turn model outputs into one score. Every option is scored by this file."""
+
+
+def parse_output(text: str) -> str | None:
+    """Return the answer inside the model's text, or None when there is none."""
+    raise NotImplementedError
+
+
+def score_outputs(outputs: list[str], expected: list[str]) -> float:
+    """Return the share of outputs that parse to the expected answer."""
+    raise NotImplementedError

@@ -1,0 +1,19 @@
+"""Mask files to class numbers, and back to colours."""
+
+from pathlib import Path
+
+from PIL import Image
+from torch import Tensor
+
+CLASSES = ["background", "object"]
+COLOURS = [(0, 0, 0), (220, 60, 50)]
+
+
+def load_mask(path: Path) -> Tensor:
+    """Return a height x width tensor with the class number of each pixel."""
+    raise NotImplementedError
+
+
+def mask_to_image(mask: Tensor) -> Image.Image:
+    """Paint each pixel in the colour of its class."""
+    raise NotImplementedError

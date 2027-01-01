@@ -1,0 +1,32 @@
+"""Fit every model in configs/train.yaml and keep the best one."""
+
+import pandas as pd
+
+from {{ package }}.interactions import InteractionMatrix
+from {{ package }}.model import Recommender
+from {{ package }}.train_config import TrainConfig
+
+
+def validate(
+    config: TrainConfig,
+    model: Recommender,
+    train: InteractionMatrix,
+    validation: pd.DataFrame,
+) -> float:
+    """Return the average NDCG of the top suggestions over the users."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config, TRAIN_CSV and VAL_CSV.
+    2. Fit and validate each model in `config.models`.
+    3. Print the scores side by side.
+    4. Save the one with the highest NDCG to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

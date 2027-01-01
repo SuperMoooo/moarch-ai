@@ -1,0 +1,25 @@
+"""The functions the model can call."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Tool:
+    """A function, and what the model needs to know to use it."""
+
+    name: str
+    description: str
+    parameters: dict[str, object]
+    run: Callable[..., str]
+    needs_confirmation: bool = False
+
+
+def get_order(order_id: str) -> str:
+    """An example tool: return the state of one order. Replace it with yours."""
+    raise NotImplementedError
+
+
+def list_tools() -> list[Tool]:
+    """Return every tool the agent may use."""
+    raise NotImplementedError

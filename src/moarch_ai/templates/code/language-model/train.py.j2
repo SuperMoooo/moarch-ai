@@ -1,0 +1,44 @@
+"""Train every model in configs/train.yaml and keep the best one."""
+
+import torch
+from torch import Tensor, nn
+from torch.utils.data import DataLoader
+
+from {{ package }}.train_config import ModelConfig, TrainConfig
+
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader[tuple[Tensor, Tensor]],
+    optimizer: torch.optim.Optimizer,
+    device: torch.device,
+) -> float:
+    """Train on every batch once and return the average loss."""
+    raise NotImplementedError
+
+
+def validate(
+    model: nn.Module, loader: DataLoader[tuple[Tensor, Tensor]], device: torch.device
+) -> float:
+    """Return the average loss, without training."""
+    raise NotImplementedError
+
+
+def train_model(config: TrainConfig, model_config: ModelConfig) -> float:
+    """Train one model for all its epochs and return its best validation loss."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Train the models.
+
+    1. Load the config and fix the seed.
+    2. Train the tokenizer on TRAIN_TXT and save it to TOKENIZER_JSON.
+    3. Train each model in `config.models`.
+    4. Save the one with the lowest validation loss to BEST_MODEL.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

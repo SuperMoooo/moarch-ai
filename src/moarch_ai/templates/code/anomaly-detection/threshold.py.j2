@@ -1,0 +1,12 @@
+"""Decide from which score a row counts as an anomaly."""
+
+import pandas as pd
+
+
+def pick_threshold(
+    scores: "pd.Series[float]",
+    is_anomaly: "pd.Series[bool]",
+    max_false_alarm_rate: float,
+) -> float:
+    """Return the lowest score limit that keeps false alarms under the maximum."""
+    raise NotImplementedError

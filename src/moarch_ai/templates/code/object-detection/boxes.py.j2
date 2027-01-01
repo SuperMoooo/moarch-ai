@@ -1,0 +1,26 @@
+"""Read, convert and filter boxes."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from torch import Tensor
+
+
+@dataclass(frozen=True)
+class Annotation:
+    """The objects in one image: boxes as x1, y1, x2, y2 in pixels."""
+
+    boxes: list[list[float]]
+    labels: list[str]
+
+
+def load_annotation(path: Path) -> Annotation:
+    """Read one annotation file."""
+    raise NotImplementedError
+
+
+def keep_best_boxes(
+    boxes: Tensor, scores: Tensor, min_score: float, max_overlap: float
+) -> Tensor:
+    """Return the indexes left after the score limit and non-max suppression."""
+    raise NotImplementedError

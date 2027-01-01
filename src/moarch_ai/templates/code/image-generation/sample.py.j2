@@ -1,0 +1,22 @@
+"""Make new images."""
+
+from torch import Tensor, nn
+
+
+def sample_vae(model: nn.Module, count: int) -> Tensor:
+    """Decode random points of the latent space."""
+    raise NotImplementedError
+
+
+def sample_ddpm(model: nn.Module, count: int, betas: Tensor) -> Tensor:
+    """Start from noise and remove a little at every step."""
+    raise NotImplementedError
+
+
+def main() -> None:
+    """Read how many images to make and save them from BEST_MODEL to SAMPLES_DIR."""
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    main()

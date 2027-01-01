@@ -1,0 +1,15 @@
+"""How well a predicted mask covers the true one."""
+
+from torch import Tensor
+
+
+def intersection_over_union(
+    predictions: Tensor, masks: Tensor, n_classes: int
+) -> Tensor:
+    """Return the IoU of each class: shared pixels / pixels in either mask."""
+    raise NotImplementedError
+
+
+def dice_score(predictions: Tensor, masks: Tensor, n_classes: int) -> Tensor:
+    """Return the Dice score of each class: twice the shared pixels / all pixels."""
+    raise NotImplementedError

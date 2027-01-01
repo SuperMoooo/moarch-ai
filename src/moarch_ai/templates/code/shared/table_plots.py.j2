@@ -1,0 +1,25 @@
+"""Turn numbers into figures for the README."""
+
+from pathlib import Path
+
+import pandas as pd
+
+
+def save_model_comparison(scores: dict[str, float], path: Path) -> None:
+    """Draw one bar per model with its validation score."""
+    raise NotImplementedError
+
+
+{% if options.target.value == "numbers" %}
+def save_predictions_plot(
+    actual: "pd.Series[float]", predicted: "pd.Series[float]", path: Path
+) -> None:
+    """Plot each predicted value against the real one."""
+    raise NotImplementedError
+{% else %}
+def save_confusion_matrix(
+    actual: "pd.Series[str]", predicted: "pd.Series[str]", path: Path
+) -> None:
+    """Plot how often each true class got each predicted class."""
+    raise NotImplementedError
+{% endif %}

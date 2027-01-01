@@ -1,0 +1,26 @@
+"""PPO: a neural network that learns in small, safe steps."""
+
+from pathlib import Path
+
+from {{ package }}.agents.base_agent import BaseAgent
+from {{ package }}.envs.gridworld import GridWorld
+
+
+class PPOAgent(BaseAgent):
+    """Wraps the PPO of Stable-Baselines3."""
+
+    def __init__(self, env: GridWorld, learning_rate: float, discount: float) -> None:
+        """Create the PPO model for the environment."""
+        raise NotImplementedError
+
+    def learn(self, n_episodes: int) -> list[float]:
+        """Train for about as many steps as the episodes take."""
+        raise NotImplementedError
+
+    def act(self, state: int) -> int:
+        """Return the action the network finds best."""
+        raise NotImplementedError
+
+    def save(self, path: Path) -> None:
+        """Write the network in Stable-Baselines3's own format."""
+        raise NotImplementedError

@@ -1,0 +1,79 @@
+[project]
+name = "moarch-ai"
+version = "0.1.0"
+description = "AI project CLI — scaffold image, text, audio, tabular, LLM, RAG, agent and RL projects with a clean structure and typed, empty functions for you to write."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "André Montoito" }]
+requires-python = ">=3.12"
+keywords = ["machine-learning", "deep-learning", "llm", "rag", "scaffolding", "cli", "uv", "pytorch"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    "jinja2>=3.1.6",
+    "pyyaml>=6.0.5",
+    "questionary>=2.1.1",
+    "rich>=15.0.0",
+    "tomlkit>=0.15.3",
+    "typer>=0.29.5",
+]
+
+[project.urls]
+Homepage = "https://supermoooo.github.io/Portfolio/"
+Repository = "https://github.com/SuperMoooo/moarch-ai"
+Issues = "https://github.com/SuperMoooo/moarch-ai/issues"
+
+[project.scripts]
+moarch-ai = "moarch_ai.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Jinja templates are not Python until they are rendered.
+extend-exclude = ["src/moarch_ai/templates"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF", "ANN", "PGH"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["scaffold: installs real generated projects and runs their checks (slow, needs network)"]
+addopts = "-m 'not scaffold'"
+
+[tool.coverage.run]
+source = ["moarch_ai"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+skip_covered = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "types-pyyaml>=6.0.12.20261122",
+]
