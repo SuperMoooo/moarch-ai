@@ -1,17 +1,34 @@
 # moarch-ai
 
-Scaffold an AI project whose structure fits the problem: images, text, audio, tables, LLM apps,
-RAG, agents or reinforcement learning.
+Sets up an AI project for you: the right folders and files, with every function named and explained
+but empty. You write the code inside.
 
-You get the folders, configs, paths and tooling, and **every function already named, typed and
-described, with an empty body**. You write the code.
+## In short
+
+Starting an AI project, the first question is "which files do I need, and what goes in each?".
+moarch-ai answers it, like a colouring book: the lines are drawn, and you do the colouring. You
+learn by writing the real code, and you always know what comes next.
+
+**Example:** you want an app that looks at a photo of a leaf and says which disease it has.
 
 ```sh
 uv tool install moarch-ai
-moarch-ai init leaf-doctor
+moarch-ai init leaf-doctor      # asks what you are building: pick "image-classification"
 ```
 
-`init` asks what you are building. To skip the questions:
+```text
+your photos  →  prepare them  →  train a model  →  test it      →  use it
+                splits.py        train.py          evaluate.py     predict.py
+                                                                   "leaf.jpg: rust"
+```
+
+Each file is there, waiting for you, and the project's README lists them in the order to write them.
+
+The rest of this page is for developers.
+
+## Create a project
+
+`moarch-ai init <name>` asks what you are building. To skip the questions:
 
 ```sh
 moarch-ai init leaf-doctor --type image-classification --all --torch cuda

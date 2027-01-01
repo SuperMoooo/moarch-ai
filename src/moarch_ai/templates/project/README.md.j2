@@ -2,6 +2,30 @@
 
 {{ type.summary }}. _Replace this line: what it does, from which data._
 
+## In short
+
+{% if type.slug == "reinforcement-learning" %}
+The program learns by trying, like a child learning a game: it makes a move, sees
+whether the score goes up, and slowly finds out what works.
+{% elif type.slug == "llm-app" %}
+The program sends a question to a language model that already exists, and returns
+its answer. You write what surrounds the model: the instructions it gets, and the
+checks that its answers are good.
+{% elif type.slug == "embedding-search" %}
+The program searches by meaning, not by exact words: "cheap flights" also finds
+"low-cost plane tickets". A model that already exists turns each text into numbers,
+and texts that mean similar things get similar numbers.
+{% elif type.split_format %}
+The program learns from examples, like a student. It studies most of them
+(training), then sits an exam with examples it has never seen (the test set). The
+exam score tells you how well it will do in real life.
+{% else %}
+The program studies your data and finds the patterns in it by itself. Nobody tells
+it the right answers, so you judge the results yourself.
+{% endif %}
+
+The rest of this page is for whoever writes the code.
+
 ## Start
 
 ```sh

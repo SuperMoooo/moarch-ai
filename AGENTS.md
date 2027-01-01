@@ -55,6 +55,8 @@ maintainer's Windows machine sandboxes those.
 - Generated code passes the project's own `ruff` and `mypy --strict`.
 - A function has a clear name, full types, a one-line description and `raise NotImplementedError`.
   `main()` lists its steps when there are more than two.
+- A README opens with `## In short`: under 200 words, one everyday example, no term left
+  unexplained. The technical part comes after it, in tables and steps.
 - Descriptions are in plain words, for someone who is learning. No comment repeats the code.
 - Model names and package indexes change: check them at the provider before editing `providers.py`
   or `pyproject_file.py`.
