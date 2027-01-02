@@ -34,7 +34,10 @@ def run_tools(state: AgentState) -> dict[str, object]:
 
 
 def choose_next(state: AgentState) -> Literal["run_tools", "__end__"]:
-    """Go to the tools when the model asked for some and steps are left, or finish."""
+    """Go to the tools when the model asked for some and steps are left, or finish.
+
+    A reply that was cut off is not an answer.
+    """
     raise NotImplementedError
 
 

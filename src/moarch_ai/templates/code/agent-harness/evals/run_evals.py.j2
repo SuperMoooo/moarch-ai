@@ -19,7 +19,10 @@ def load_tasks(path: Path) -> list[EvalTask]:
 
 
 def main() -> None:
-    """Run every task and save score, steps, tokens and seconds to EVAL_RESULTS_DIR."""
+    """Run every task and save score, steps, tokens and seconds to EVAL_RESULTS_DIR.
+
+    Nobody is there to say yes, so run the agent with ApprovalPolicy.NEVER.
+    """
     raise NotImplementedError
 
 

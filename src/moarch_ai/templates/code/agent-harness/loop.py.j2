@@ -6,6 +6,7 @@ from pathlib import Path
 from {{ package }}.app_config import AppConfig, ModelConfig
 from {{ package }}.limits import Usage
 from {{ package }}.llm import ToolCall
+from {{ package }}.permissions import ApprovalPolicy
 
 
 @dataclass(frozen=True)
@@ -18,16 +19,32 @@ class RunResult:
     log_file: Path
 
 
-def run_tool_call(call: ToolCall, config: AppConfig) -> str:
+@dataclass(frozen=True)
+class ToolOutcome:
+    """What a tool call gives back to the model."""
+
+    was_allowed: bool
+    output: str
+
+
+def run_tool_call(
+    call: ToolCall, config: AppConfig, policy: ApprovalPolicy
+) -> ToolOutcome:
     """Check the permission, run the tool and return a shortened output.
 
-    A refusal or an error is returned as text, so the model can try something else.
+    A refusal, an unknown tool or an error is returned as text: the model's next turn
+    fails when a call has no result.
     """
     raise NotImplementedError
 
 
-def run_agent(task: str, config: AppConfig, model: ModelConfig) -> RunResult:
-    """Repeat model and tool calls until the model answers or a limit is reached."""
+def run_agent(
+    task: str, config: AppConfig, model: ModelConfig, policy: ApprovalPolicy
+) -> RunResult:
+    """Repeat model and tool calls until the model answers or a limit is reached.
+
+    A reply that was cut off is not an answer. A repeat warning joins the tool's output.
+    """
     raise NotImplementedError
 
 

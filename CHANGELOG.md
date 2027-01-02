@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — 02/01/2027
+
+A safer `agent-harness`, with ideas from
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Every new function is empty.
+
+- **Evals never wait for a person.** `run_agent` takes an `ApprovalPolicy`; with `NEVER`, a call
+  that needs a yes is refused.
+- **A reply that was cut off no longer looks like an answer.** `ModelTurn` has a `stop_reason`, in an
+  `llm-app` with an agent too.
+- **Repeated calls are noticed**: `count_repeats` and `repeat_warning` in `limits.py`.
+- **The model can read the rest of a long output**: `save_output`, a `read_output` tool, and line
+  ranges in `read_file`.
+- **The log can rebuild a run.** `run_log.py` records the start, each reply and each tool call,
+  instead of one `Step` per call.
+- **Tools say whether they only read** (`is_read_only`), and permissions use that, not their names.
+- **`SECURITY.md`** covers network access, secrets in the logs and runs nobody watches.
+
+In an existing project, `moarch-ai update` changes only the files you have not edited, and these files
+depend on each other: if you have started writing them, copy the changes from a new project instead.
+
 ## 0.2.1 — 01/01/2027
 
 - **Fixed:** `init` refuses project names that clash with what 0.2.0 added: `mcp`, `langgraph`,

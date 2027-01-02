@@ -12,6 +12,7 @@ class Tool:
     description: str
     parameters: dict[str, object]
     run: Callable[..., str]
+    is_read_only: bool = False
 
 
 def list_files(folder: str = ".") -> str:
@@ -19,8 +20,16 @@ def list_files(folder: str = ".") -> str:
     raise NotImplementedError
 
 
-def read_file(path: str) -> str:
-    """Return the text of one file."""
+def read_file(path: str, first_line: int = 1, n_lines: int = 200) -> str:
+    """Return some lines of one file, and say how many lines it has."""
+    raise NotImplementedError
+
+
+def read_output(output_id: str, first_line: int = 1, n_lines: int = 200) -> str:
+    """Return some lines of a long output that was shortened.
+
+    The model writes the ID, so refuse one that leads outside OUTPUTS_DIR.
+    """
     raise NotImplementedError
 
 

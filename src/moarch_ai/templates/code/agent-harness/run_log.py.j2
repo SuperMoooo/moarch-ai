@@ -1,21 +1,42 @@
-"""Write one JSON line per step, so you can read later what the agent did."""
+"""Write one JSON line per event, so a run can be read and rebuilt later."""
 
 from dataclasses import dataclass
 from pathlib import Path
 
+from {{ package }}.llm import ModelTurn, ToolCall
+
 
 @dataclass(frozen=True)
-class Step:
-    """One tool call, what was decided about it and what it cost."""
+class RunStarted:
+    """What the run began with."""
 
-    number: int
-    tool: str
-    arguments: dict[str, object]
-    decision: str
-    n_output_chars: int
-    input_tokens: int
-    output_tokens: int
+    task: str
+    model: str
+    system: str
+    tool_schemas: list[dict[str, object]]
+
+
+@dataclass(frozen=True)
+class ModelReplied:
+    """One reply of the model, with its tokens and time."""
+
+    step: int
+    turn: ModelTurn
     seconds: float
+
+
+@dataclass(frozen=True)
+class ToolFinished:
+    """One tool call, whether it was allowed, and exactly what the model read back."""
+
+    step: int
+    call: ToolCall
+    was_allowed: bool
+    output: str
+    seconds: float
+
+
+type Event = RunStarted | ModelReplied | ToolFinished
 
 
 def new_log_file() -> Path:
@@ -23,11 +44,16 @@ def new_log_file() -> Path:
     raise NotImplementedError
 
 
-def write_step(path: Path, step: Step) -> None:
-    """Add the step to the file as one line."""
+def write_event(path: Path, event: Event) -> None:
+    """Add the event and its kind to the file as one line."""
     raise NotImplementedError
 
 
-def read_steps(path: Path) -> list[Step]:
-    """Return every step of a run."""
+def read_events(path: Path) -> list[Event]:
+    """Return every event of a run, in order."""
+    raise NotImplementedError
+
+
+def rebuild_messages(events: list[Event]) -> list[dict[str, object]]:
+    """Return the conversation the model saw, from the log alone."""
     raise NotImplementedError

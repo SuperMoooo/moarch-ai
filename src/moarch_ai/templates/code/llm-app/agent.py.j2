@@ -12,6 +12,7 @@ def run_tool(tool: Tool, arguments: dict[str, object]) -> str:
 def run_agent(task: str) -> Answer:
     """Work on the task for at most `max_steps` model calls.
 
+    A reply that was cut off is not an answer.
     A tool with `needs_confirmation` is never run before the user agrees.
     """
     raise NotImplementedError

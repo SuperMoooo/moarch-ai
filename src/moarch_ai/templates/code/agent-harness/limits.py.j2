@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass
 
+from {{ package }}.llm import ToolCall
+
+REPEAT_WARNINGS = (3, 5, 8)
+
 
 @dataclass(frozen=True)
 class Usage:
@@ -16,6 +20,21 @@ def reached_limit(usage: Usage, max_steps: int, token_budget: int) -> str | None
     raise NotImplementedError
 
 
-def shorten(output: str, max_chars: int) -> str:
-    """Cut a long tool output and say how much is missing, so the model can ask."""
+def count_repeats(calls: list[ToolCall]) -> int:
+    """Count how often the last call was made in a row, with the same arguments."""
+    raise NotImplementedError
+
+
+def repeat_warning(n_repeats: int) -> str | None:
+    """Tell the model to try something else when the count is in REPEAT_WARNINGS."""
+    raise NotImplementedError
+
+
+def save_output(output: str) -> str:
+    """Save a long output in OUTPUTS_DIR and return the ID that read_output takes."""
+    raise NotImplementedError
+
+
+def shorten(output: str, max_chars: int, output_id: str) -> str:
+    """Keep the start and the end, and say how much is missing and which ID reads it."""
     raise NotImplementedError

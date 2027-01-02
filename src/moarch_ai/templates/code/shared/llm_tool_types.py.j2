@@ -7,11 +7,21 @@ class ToolCall:
     arguments: dict[str, object]
 
 
+class StopReason(StrEnum):
+    """Why the model stopped writing."""
+
+    ANSWERED = "answered"
+    WANTS_TOOLS = "wants_tools"
+    CUT_OFF = "cut_off"
+    REFUSED = "refused"
+
+
 @dataclass(frozen=True)
 class ModelTurn:
-    """One reply: the final text, or the tools the model wants first."""
+    """One reply. Its text is a final answer only when the model ANSWERED."""
 
     text: str
     tool_calls: list[ToolCall]
+    stop_reason: StopReason
     input_tokens: int
     output_tokens: int

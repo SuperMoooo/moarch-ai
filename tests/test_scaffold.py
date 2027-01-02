@@ -239,6 +239,25 @@ def test_attacks_follow_what_the_app_can_do() -> None:
     assert groups("rag", "agent") == {"direct", "leak", "indirect", "tool_abuse"}
 
 
+def test_harness_evals_run_without_a_person_and_the_log_keeps_what_the_model_read() -> None:
+    files = render_project(options_with(AGENT_HARNESS, frozenset()))
+    assert "ApprovalPolicy.NEVER" in files["evals/run_evals.py"].content
+    assert "policy: ApprovalPolicy" in files["demoproject/loop.py"].content
+    assert "is_read_only: bool = False" in files["demoproject/tools.py"].content
+    assert "def rebuild_messages(" in files["demoproject/run_log.py"].content
+
+
+@pytest.mark.parametrize(
+    ("project_type", "options"), [(AGENT_HARNESS, frozenset()), (LLM_APP, frozenset({"agent"}))]
+)
+def test_an_agent_can_tell_a_cut_off_reply_from_an_answer(
+    project_type: ProjectType, options: frozenset[str]
+) -> None:
+    llm = render_project(options_with(project_type, options))["demoproject/llm.py"].content
+    assert "stop_reason: StopReason" in llm
+    assert "from enum import StrEnum" in llm
+
+
 def test_an_mcp_server_has_no_settings_and_serves_over_http_in_docker() -> None:
     files = render_project(options_with(MCP_SERVER, every_option_of(MCP_SERVER)))
     assert not [path for path in files if path.startswith("configs/")]

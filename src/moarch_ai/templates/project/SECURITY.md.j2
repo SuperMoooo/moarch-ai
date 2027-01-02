@@ -56,6 +56,9 @@ done yet: the functions it names start empty.
 | [ ] | **A harmful command** | Ask before every command, and allow only programs you list. The folder check does not hold a program back: run the agent in a container or a virtual machine | `permissions.py`, `tools.py` |
 | [ ] | **Instructions hidden in a file** | Permissions come from your code, so a file cannot grant them | `permissions.py` |
 | [ ] | **Secrets passed to a command** | Start programs without the keys from `.env` | `tools.py` |
+| [ ] | **Sending data out**: a command uses the network | The folder check does not stop it: run the agent in a container without network access | `tools.py` |
+| [ ] | **Secrets in the logs**: `runs/` keeps everything the model read | Keep `runs/` out of Git, as it is now, and delete old runs | `run_log.py` |
+| [ ] | **A yes nobody gave** | Without a person there, use `ApprovalPolicy.NEVER`, and count no answer as a no | `permissions.py` |
 | [ ] | **A run that never ends** | Stop at `max_steps` or `token_budget` | `limits.py` |
 {% endif %}
 {% if is_mcp or options.has("mcp-server") %}
